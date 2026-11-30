@@ -9,7 +9,7 @@ export default function AboutSection({ onContact }) {
         {/* Why us */}
         <div>
           <SectionHeading
-            eyebrow="Why Educrum Institute"
+            eyebrow={`Why ${INSTITUTE.name}`}
             title="A calm place to learn"
             subtitle="We keep batches small and teaching practical — so every student gets real attention."
           />

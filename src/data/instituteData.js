@@ -39,7 +39,7 @@ export const COURSES = [
     duration: '2 months',
     schedule: 'Mon–Fri · 7–8 AM',
     fee: '₹3,500',
-    img: 'https://images.unsplash.com/photo-1587620962405-ac9033c353ae?auto=format&fit=crop&w=900&q=70',
+    img: 'https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?auto=format&fit=crop&w=900&q=70',
   },
   {
     id: 'ms-office',
