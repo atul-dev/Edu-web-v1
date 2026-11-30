@@ -13,15 +13,19 @@ export default function Hero({ onContact }) {
   return (
     <section id="home" className="relative">
       {/* Background with skeleton loading */}
-      <SkeletonImage
-        eager
-        src={HERO_IMG}
-        srcSet={HERO_SRCSET}
-        sizes="100vw"
-        alt="Students learning together at EduCrum Institute"
-        emoji="🎓"
-        className="absolute inset-0 h-full w-full"
-      />
+      {/* Wrapper owns the absolute positioning: SkeletonImage adds its own
+          `relative`, which overrode `absolute` and left the image in-flow on mobile */}
+      <div className="absolute inset-0">
+        <SkeletonImage
+          eager
+          src={HERO_IMG}
+          srcSet={HERO_SRCSET}
+          sizes="100vw"
+          alt="Students learning together at Digitrum Institute"
+          emoji="🎓"
+          className="h-full w-full"
+        />
+      </div>
       {/* Photo stays clear at the top, fades to the page colour behind the text */}
       <div
         className="absolute inset-0 bg-gradient-to-b from-transparent from-15% via-white/75 via-55% to-stone-50 to-90%"

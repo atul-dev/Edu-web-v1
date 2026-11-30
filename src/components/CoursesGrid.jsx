@@ -22,7 +22,7 @@ export default function CoursesGrid({ onEnquire }) {
       <SectionHeading
         eyebrow="Courses"
         title="What we teach"
-        subtitle="Simple fees, small batches, and a free demo class for every course."
+        subtitle="Small batches and a free demo class for every course."
       />
 
       {/* Filter chips */}
@@ -59,7 +59,7 @@ export default function CoursesGrid({ onEnquire }) {
 
             {/* flex-1 + mt-auto on the button keeps Join now aligned across a row */}
             <div className="flex flex-1 flex-col gap-3 p-5">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
                 <span
                   className={`rounded-full px-2.5 py-1 text-fluid-xs font-semibold ${
                     BADGE[course.category] ?? 'bg-stone-100 text-stone-600'
@@ -67,7 +67,6 @@ export default function CoursesGrid({ onEnquire }) {
                 >
                   {course.category}
                 </span>
-                <span className="text-fluid-base font-bold text-slate-900">{course.fee}</span>
               </div>
 
               <h3 className="font-display text-fluid-lg font-semibold text-slate-900">

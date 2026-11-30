@@ -20,11 +20,11 @@ export const LOCATION = {
   address: INSTITUTE.address,
 
   // Optional: your Google Maps share link (opens your exact listing)
-  mapsLink: '',
+  mapsLink: 'https://maps.app.goo.gl/V761MXcAqGggqsF59',
 
   // Optional: exact coordinates for the map pin and directions
-  lat: null, // e.g. 18.5204
-  lng: null, // e.g. 73.8567
+  lat: 30.26291324252495, // e.g. 18.5204
+  lng: 78.03208698285647, // e.g. 73.8567,30.26291324252495, 78.03208698285647
 
   // Show the small embedded map preview on the page
   showMap: true,

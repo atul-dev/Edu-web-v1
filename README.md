@@ -24,7 +24,6 @@ Open `src/data/instituteData.js` and edit the `COURSES` array.
   desc: 'One line about the course.',
   duration: '3 months',
   schedule: 'Mon–Fri · 6–7 PM',
-  fee: '₹5,000',
   img: '/images/courses/new-course.jpg',   // or any https:// image URL
 },
 ```
