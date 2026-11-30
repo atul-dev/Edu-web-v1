@@ -48,16 +48,17 @@ export default function CoursesGrid({ onEnquire }) {
         {visible.map((course) => (
           <article
             key={course.id}
-            className="overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm"
+            className="flex flex-col overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm"
           >
             <SkeletonImage
               src={course.img}
               alt={course.title}
               emoji={course.emoji}
-              className="aspect-[16/10]"
+              className="aspect-[16/10] shrink-0"
             />
 
-            <div className="space-y-3 p-5">
+            {/* flex-1 + mt-auto on the button keeps Join now aligned across a row */}
+            <div className="flex flex-1 flex-col gap-3 p-5">
               <div className="flex items-center justify-between gap-2">
                 <span
                   className={`rounded-full px-2.5 py-1 text-fluid-xs font-semibold ${
@@ -88,7 +89,7 @@ export default function CoursesGrid({ onEnquire }) {
               {/* Blue join button — prefills WhatsApp with this course */}
               <button
                 onClick={() => onEnquire(course.title)}
-                className="tap-target mt-1 h-11 w-full rounded-xl bg-blue-600 text-fluid-sm font-bold text-white transition hover:bg-blue-700 active:scale-[0.98]"
+                className="tap-target mt-auto h-11 w-full rounded-xl bg-blue-600 text-fluid-sm font-bold text-white transition hover:bg-blue-700 active:scale-[0.98]"
               >
                 Join now
               </button>
