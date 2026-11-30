@@ -9,9 +9,8 @@ const HERO_BASE =
 const HERO_IMG = `${HERO_BASE}&w=1600`;
 const HERO_SRCSET = [640, 1080, 1600, 2400].map((w) => `${HERO_BASE}&w=${w} ${w}w`).join(', ');
 
-// "Digitrum Institute" → big "Digitrum" + small "INSTITUTE" underneath
-const [BRAND_WORD, ...BRAND_REST] = INSTITUTE.name.split(' ');
-const BRAND_SUFFIX = BRAND_REST.join(' ');
+// Logo shows just the brand word: "Digitrum Institute" → "Digitrum"
+const BRAND = INSTITUTE.name.split(' ')[0];
 
 export default function Hero({ onContact }) {
   return (
@@ -44,27 +43,24 @@ export default function Hero({ onContact }) {
       {/* Brand row */}
       <div className="absolute inset-x-0 top-0 pt-safe">
         <div className="mx-auto flex max-w-md items-center justify-between px-5 py-4">
-          {/* Logo lockup: monogram tile + two-line wordmark on a frosted pill */}
+          {/* Logo: monogram tile + single-word wordmark with a blue accent dot */}
           <a
             href="#home"
             aria-label={INSTITUTE.name}
-            className="flex items-center gap-2.5 rounded-2xl bg-white/85 py-1.5 pl-1.5 pr-4 shadow-sm ring-1 ring-white/60 backdrop-blur"
+            className="flex h-12 items-center gap-2.5 rounded-full bg-white/85 pl-1.5 pr-5 shadow-sm ring-1 ring-white/60 backdrop-blur"
           >
             <span
               aria-hidden="true"
-              className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 font-display text-xl font-bold text-white shadow-md shadow-blue-600/30"
+              className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-blue-500 to-blue-700 font-display text-lg font-bold text-white shadow-md shadow-blue-600/30"
             >
-              {BRAND_WORD.charAt(0)}
+              {BRAND.charAt(0)}
             </span>
-            <span aria-hidden="true" className="flex flex-col leading-none">
-              <span className="font-display text-xl font-bold tracking-tight text-slate-900">
-                {BRAND_WORD}
-              </span>
-              {BRAND_SUFFIX && (
-                <span className="mt-1 text-[0.62rem] font-extrabold uppercase tracking-[0.28em] text-blue-600">
-                  {BRAND_SUFFIX}
-                </span>
-              )}
+            <span
+              aria-hidden="true"
+              className="font-display text-[1.4rem] font-bold leading-none tracking-tight text-slate-900"
+            >
+              {BRAND}
+              <span className="text-blue-600">.</span>
             </span>
           </a>
           <button
