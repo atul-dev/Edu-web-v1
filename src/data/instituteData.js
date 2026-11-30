@@ -5,13 +5,13 @@
 // ─────────────────────────────────────────────────────────
 
 export const INSTITUTE = {
-  name: 'EduCrum Institute',
+  name: 'Digitrum Institute',
   tagline: 'Computer & art classes',
   phoneDisplay: '+91 98765 43210',
   phoneE164: '+919876543210',       // used for tel: links
   whatsappNumber: '919876543210',   // country code + number, no "+"
   whatsappDefaultMessage: "Hi Digitrum Institute! I'd like to know more about your classes.",
-  instagramUrl: 'https://instagram.com/EduCrum.institute',
+  instagramUrl: 'https://instagram.com/Digitrum.institute',
   instagramHandle: '@Digitrum.institute',
   address: '727J+4R3, New Canal Rd, Mothrowala, Dehradun, Uttarakhand 248121',
   hours: [

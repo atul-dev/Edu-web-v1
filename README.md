@@ -1,4 +1,4 @@
-# 🎓 EduCrum Institute — Mobile-First Static Website
+# 🎓 Digitrum Institute — Mobile-First Static Website
 
 React + Vite + Tailwind CSS. Purely informational — no login, no backend.
 
