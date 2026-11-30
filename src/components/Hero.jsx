@@ -82,20 +82,6 @@ export default function Hero({ onContact }) {
             <ArrowRightIcon className="h-4 w-4" />
           </a>
         </div>
-
-        {/* Stats */}
-        <div className="mt-8 grid grid-cols-3 gap-3 border-t border-stone-200 pt-5 text-center">
-          {[
-            ['12+', 'Years teaching'],
-            ['1,200+', 'Students'],
-            ['4.8★', 'Google rating'],
-          ].map(([value, label]) => (
-            <div key={label}>
-              <p className="font-display text-fluid-lg font-semibold text-slate-900">{value}</p>
-              <p className="text-fluid-xs text-stone-500">{label}</p>
-            </div>
-          ))}
-        </div>
       </div>
     </section>
   );
