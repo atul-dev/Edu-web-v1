@@ -9,6 +9,10 @@ const HERO_BASE =
 const HERO_IMG = `${HERO_BASE}&w=1600`;
 const HERO_SRCSET = [640, 1080, 1600, 2400].map((w) => `${HERO_BASE}&w=${w} ${w}w`).join(', ');
 
+// "Digitrum Institute" → big "Digitrum" + small "INSTITUTE" underneath
+const [BRAND_WORD, ...BRAND_REST] = INSTITUTE.name.split(' ');
+const BRAND_SUFFIX = BRAND_REST.join(' ');
+
 export default function Hero({ onContact }) {
   return (
     <section id="home" className="relative">
@@ -40,9 +44,29 @@ export default function Hero({ onContact }) {
       {/* Brand row */}
       <div className="absolute inset-x-0 top-0 pt-safe">
         <div className="mx-auto flex max-w-md items-center justify-between px-5 py-4">
-          <span className="font-display text-fluid-base font-semibold text-slate-900">
-            {INSTITUTE.name}
-          </span>
+          {/* Logo lockup: monogram tile + two-line wordmark on a frosted pill */}
+          <a
+            href="#home"
+            aria-label={INSTITUTE.name}
+            className="flex items-center gap-2.5 rounded-2xl bg-white/85 py-1.5 pl-1.5 pr-4 shadow-sm ring-1 ring-white/60 backdrop-blur"
+          >
+            <span
+              aria-hidden="true"
+              className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 font-display text-xl font-bold text-white shadow-md shadow-blue-600/30"
+            >
+              {BRAND_WORD.charAt(0)}
+            </span>
+            <span aria-hidden="true" className="flex flex-col leading-none">
+              <span className="font-display text-xl font-bold tracking-tight text-slate-900">
+                {BRAND_WORD}
+              </span>
+              {BRAND_SUFFIX && (
+                <span className="mt-1 text-[0.62rem] font-extrabold uppercase tracking-[0.28em] text-blue-600">
+                  {BRAND_SUFFIX}
+                </span>
+              )}
+            </span>
+          </a>
           <button
             onClick={onContact}
             className="tap-target flex h-11 items-center rounded-full border border-blue-200 bg-white/80 px-4 text-fluid-xs font-bold text-blue-700 backdrop-blur transition active:scale-95"
