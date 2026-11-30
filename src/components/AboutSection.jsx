@@ -1,4 +1,6 @@
 import SectionHeading from './SectionHeading';
+import LocationMap from './LocationMap';
+import { mapsOpenUrl } from '../data/locationData';
 import { FEATURES, INSTITUTE } from '../data/instituteData';
 import { CheckIcon, ClockIcon, InstagramIcon, MapPinIcon } from './icons';
 
@@ -35,11 +37,18 @@ export default function AboutSection({ onContact }) {
             </span>
             <div>
               <p className="text-fluid-sm font-bold text-slate-800">Address</p>
-              <p className="mt-0.5 text-fluid-xs leading-relaxed text-stone-500">
+              <a
+                href={mapsOpenUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-0.5 block text-fluid-xs leading-relaxed text-stone-500 underline decoration-stone-300 underline-offset-2 transition hover:text-blue-700"
+              >
                 {INSTITUTE.address}
-              </p>
+              </a>
             </div>
           </div>
+
+          <LocationMap />
 
           <div className="flex gap-3">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-blue-50 text-blue-600">

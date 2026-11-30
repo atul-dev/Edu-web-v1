@@ -3,9 +3,11 @@ import { INSTITUTE } from '../data/instituteData';
 import { ArrowRightIcon } from './icons';
 
 
-const HERO_IMG =
-'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=70';
-  
+// Served at several widths so phones get a light file and big/retina screens stay sharp.
+const HERO_BASE =
+  'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80';
+const HERO_IMG = `${HERO_BASE}&w=1600`;
+const HERO_SRCSET = [640, 1080, 1600, 2400].map((w) => `${HERO_BASE}&w=${w} ${w}w`).join(', ');
 
 export default function Hero({ onContact }) {
   return (
@@ -14,13 +16,20 @@ export default function Hero({ onContact }) {
       <SkeletonImage
         eager
         src={HERO_IMG}
+        srcSet={HERO_SRCSET}
+        sizes="100vw"
         alt="Students learning together at EduCrum Institute"
         emoji="🎓"
         className="absolute inset-0 h-full w-full"
       />
-      {/* Soft light gradient for a calm, airy feel */}
+      {/* Photo stays clear at the top, fades to the page colour behind the text */}
       <div
-        className="absolute inset-0 bg-gradient-to-b from-white/85 via-white/70 to-stone-50"
+        className="absolute inset-0 bg-gradient-to-b from-transparent from-15% via-white/75 via-55% to-stone-50 to-90%"
+        aria-hidden="true"
+      />
+      {/* Light fade behind the brand row so the name stays readable */}
+      <div
+        className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-white/80 to-transparent"
         aria-hidden="true"
       />
 

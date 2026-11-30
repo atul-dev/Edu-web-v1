@@ -1,12 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 /**
  * Image with a soft skeleton-shimmer loading state.
  * - Shimmer shows until the image fires `onLoad`
  * - Falls back to an emoji tile if the image fails
+ * - Optional srcSet/sizes for sharp, right-sized responsive images
  */
 export default function SkeletonImage({
   src,
+  srcSet,
+  sizes,
   alt = '',
   emoji = '🎓',
   className = '',
@@ -15,6 +18,17 @@ export default function SkeletonImage({
 }) {
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
+  const imgRef = useRef(null);
+
+  // If the image was already cached, onLoad can fire before React attaches
+  // the handler — check `complete` so it never stays invisible.
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img?.complete) {
+      if (img.naturalWidth > 0) setLoaded(true);
+      else setFailed(true);
+    }
+  }, [src]);
 
   return (
     <div className={`relative overflow-hidden bg-stone-200/70 ${className}`}>
@@ -33,9 +47,14 @@ export default function SkeletonImage({
         </div>
       ) : (
         <img
+          ref={imgRef}
           src={src}
+          srcSet={srcSet}
+          sizes={sizes}
           alt={alt}
           loading={eager ? 'eager' : 'lazy'}
+          fetchpriority={eager ? 'high' : undefined}
+          decoding="async"
           onLoad={() => setLoaded(true)}
           onError={() => setFailed(true)}
           className={`h-full w-full object-cover transition-opacity duration-700 ease-out ${
