@@ -38,3 +38,20 @@ large photos straight from a phone camera slow the site down a lot.
 ## 📞 Contact details, hours & social links
 Edit the `INSTITUTE` object at the top of `src/data/instituteData.js`
 (name, phone, WhatsApp number, Instagram, address, opening hours).
+
+## 🧪 Testing
+
+Run these before every deploy:
+
+```bash
+npm test           # unit + component tests (data files, every component, whole app) — ~30s
+npm run test:e2e   # end-to-end in real browsers: iPhone Safari, Android Chrome, desktop Chrome — ~1–2 min
+npm run test:all   # both
+```
+
+- **Unit/component tests** live in `src/__tests__/` (Vitest + React Testing Library). They also check the data
+  files, so a typo in `instituteData.js` (wrong phone/WhatsApp format, duplicate course id, missing field) is caught.
+- **End-to-end tests** live in `e2e/` (Playwright). They build the site exactly as it will be deployed and check
+  layout on phone widths, tap targets, the contact sheet, Google Maps links, and accessibility (axe).
+- First time on a new machine: `npx playwright install chromium webkit`.
+- If an end-to-end test fails, open the report with `npx playwright show-report`.

@@ -7,7 +7,7 @@ import { CalendarIcon, ClockIcon } from './icons';
 // Soft badge colours per category (unknown categories fall back to stone)
 const BADGE = {
   Computer: 'bg-sky-100 text-sky-700',
-  Art: 'bg-rose-100 text-rose-600',
+  Art: 'bg-rose-100 text-rose-700',
 };
 
 export default function CoursesGrid({ onEnquire }) {
@@ -97,7 +97,7 @@ export default function CoursesGrid({ onEnquire }) {
         ))}
       </div>
 
-      <p className="mt-6 text-center text-fluid-xs text-stone-400">
+      <p className="mt-6 text-center text-fluid-xs text-stone-500">
         Showing {visible.length} of {COURSES.length} courses
       </p>
     </section>

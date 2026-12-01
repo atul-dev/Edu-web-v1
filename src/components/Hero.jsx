@@ -40,8 +40,9 @@ export default function Hero({ onContact }) {
         aria-hidden="true"
       />
 
-      {/* Brand row */}
-      <div className="absolute inset-x-0 top-0 pt-safe">
+      {/* Brand row — z-10 keeps it above the hero content block, which covers the
+          whole section and would otherwise swallow taps on Enquire and the logo */}
+      <div className="absolute inset-x-0 top-0 z-10 pt-safe">
         <div className="mx-auto flex max-w-md items-center justify-between px-5 py-4">
           {/* Logo: monogram tile + single-word wordmark with a blue accent dot */}
           <a

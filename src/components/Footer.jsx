@@ -35,7 +35,7 @@ export default function Footer() {
         </a>
       </div>
 
-      <p className="mt-5 text-fluid-xs text-stone-400">
+      <p className="mt-5 text-fluid-xs text-stone-500">
         © {new Date().getFullYear()} {INSTITUTE.name} · All rights reserved
       </p>
     </footer>

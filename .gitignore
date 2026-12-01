@@ -23,3 +23,7 @@ Thumbs.db
 
 # Local bug screenshots
 src/bugs/
+
+# Test output
+test-results/
+playwright-report/

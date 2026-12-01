@@ -137,7 +137,7 @@ export default function ContactSheet({ open, course, onClose }) {
           </a>
         </div>
 
-        <p className="mt-4 flex items-center justify-center gap-1.5 text-fluid-xs text-stone-400">
+        <p className="mt-4 flex items-center justify-center gap-1.5 text-fluid-xs text-stone-500">
           <ClockIcon className="h-3.5 w-3.5" /> {INSTITUTE.hours[0].day} · {INSTITUTE.hours[0].time}
         </p>
       </div>
