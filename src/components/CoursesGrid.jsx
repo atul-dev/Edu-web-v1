@@ -13,7 +13,7 @@ const BADGE = {
   Kids: 'bg-rose-100 text-rose-700',
 };
 
-export default function CoursesGrid({ onEnquire }) {
+export default function CoursesGrid({ onEnquire, onDetails = () => {} }) {
   // Chips are derived from the data — add a new category and it appears automatically
   const categories = ['All', ...new Set(COURSES.map((c) => c.category))];
   const [filter, setFilter] = useState('All');
@@ -51,7 +51,9 @@ export default function CoursesGrid({ onEnquire }) {
         {visible.map((course) => (
           <article
             key={course.id}
-            className="flex flex-col overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm"
+            // relative: the title button's ::after stretches over the whole card,
+            // so tapping anywhere on it opens the details
+            className="relative flex flex-col overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm transition hover:border-blue-200 hover:shadow-md"
           >
             <SkeletonImage
               src={course.img}
@@ -78,7 +80,13 @@ export default function CoursesGrid({ onEnquire }) {
                   {course.emoji}
                 </span>
                 <h3 className="font-display text-fluid-lg font-semibold text-slate-900">
-                  {course.title}
+                  <button
+                    data-card-link
+                    onClick={() => onDetails(course)}
+                    className="text-left after:absolute after:inset-0 after:content-[''] focus-visible:outline-none after:focus-visible:rounded-3xl after:focus-visible:ring-2 after:focus-visible:ring-blue-500"
+                  >
+                    {course.title}
+                  </button>
                 </h3>
               </div>
               <p className="text-fluid-xs text-stone-500">{course.desc}</p>
@@ -94,13 +102,23 @@ export default function CoursesGrid({ onEnquire }) {
                 </span>
               </div>
 
-              {/* Blue join button — prefills WhatsApp with this course */}
-              <button
-                onClick={() => onEnquire(course.title)}
-                className="tap-target mt-auto h-11 w-full rounded-xl bg-blue-600 text-fluid-sm font-bold text-white transition hover:bg-blue-700 active:scale-[0.98]"
-              >
-                Join now
-              </button>
+              {/* z-10 lifts the buttons above the card-wide details overlay */}
+              <div className="relative z-10 mt-auto grid grid-cols-2 gap-3">
+                <button
+                  onClick={() => onDetails(course)}
+                  aria-label={`View details: ${course.title}`}
+                  className="tap-target h-11 rounded-xl border border-stone-300 bg-white text-fluid-sm font-bold text-slate-700 transition hover:border-blue-300 active:scale-[0.98]"
+                >
+                  View details
+                </button>
+                {/* Blue join button — prefills WhatsApp with this course */}
+                <button
+                  onClick={() => onEnquire(course.title)}
+                  className="tap-target h-11 rounded-xl bg-blue-600 text-fluid-sm font-bold text-white transition hover:bg-blue-700 active:scale-[0.98]"
+                >
+                  Join now
+                </button>
+              </div>
             </div>
           </article>
         ))}

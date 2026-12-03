@@ -6,7 +6,8 @@ import { LOCATION, mapsDirectionsUrl, mapsEmbedUrl, mapsOpenUrl } from '../data/
 
 describe('INSTITUTE', () => {
   it('has the current brand name everywhere (no old EduCrum leftovers)', () => {
-    expect(INSTITUTE.name).toBe('Digitrum Institute');
+    expect(INSTITUTE.name).toBe('Digitrum Computer & Digital Marketing Academy');
+    expect(INSTITUTE.name.startsWith(INSTITUTE.shortName)).toBe(true);
     expect(JSON.stringify(INSTITUTE)).not.toMatch(/educrum/i);
   });
 
@@ -33,7 +34,7 @@ describe('INSTITUTE', () => {
   });
 
   it('has a WhatsApp default message mentioning the institute', () => {
-    expect(INSTITUTE.whatsappDefaultMessage).toContain(INSTITUTE.name);
+    expect(INSTITUTE.whatsappDefaultMessage).toContain(INSTITUTE.shortName);
   });
 });
 
@@ -62,8 +63,18 @@ describe('COURSES', () => {
     });
   });
 
-  it('uses https or site-relative images only', () => {
-    COURSES.forEach((c) => expect(c.img).toMatch(/^(https:\/\/|\/)/));
+  it('uses local images (no hotlinking)', () => {
+    COURSES.forEach((c) => expect(c.img).toMatch(/^\/images\/courses\/[a-z0-9-]+\.(webp|jpe?g|png|avif)$/));
+  });
+
+  it.each(COURSES.map((c) => [c.id, c]))('%s has details for the course sheet', (_id, c) => {
+    expect(c.overview.length).toBeGreaterThan(50);
+    expect(c.level).toBeTruthy();
+    for (const key of ['syllabus', 'suitableFor', 'outcomes']) {
+      expect(Array.isArray(c[key]), key).toBe(true);
+      expect(c[key].length, key).toBeGreaterThan(1);
+      expect(new Set(c[key]).size, `${key} has duplicates`).toBe(c[key].length);
+    }
   });
 });
 
@@ -96,5 +107,12 @@ describe('Google Maps links', () => {
   it('opens the shared Google Maps listing', () => {
     expect(mapsOpenUrl).toBe(LOCATION.mapsLink);
     expect(mapsOpenUrl).toMatch(/^https:\/\/maps\.app\.goo\.gl\//);
+  });
+});
+
+describe('Local images', () => {
+  it('every course image file exists in public/', async () => {
+    const { existsSync } = await import('node:fs');
+    COURSES.forEach((c) => expect(existsSync(`public${c.img}`), c.img).toBe(true));
   });
 });

@@ -30,14 +30,36 @@ Open `src/data/instituteData.js` and edit the `COURSES` array.
 
 **Remove** — delete that course's `{ ... }` block.
 
-## 🖼️ Using your own images
-Put image files in `public/images/courses/` (create the folder if needed) and reference
-them as `/images/courses/<file>.jpg`. Keep images small (ideally under 300 KB, ~900px wide) —
-large photos straight from a phone camera slow the site down a lot.
+## 🖼️ Images
+All photos are stored in the project (`public/images/`), so the site never loads pictures from other websites.
+
+- **Course cards:** `public/images/courses/<course-id>.webp`, 800×500 px. Reference them in
+  `instituteData.js` as `/images/courses/<course-id>.webp`.
+- **Hero:** `public/images/hero-640.webp`, `-1080`, `-1600` and `-2000` (same photo at four widths).
+- **Link preview (WhatsApp/Facebook):** `public/images/og.jpg`, 1200×630 px.
+
+To swap in your own photo, keep it under ~100 KB. Convert it to WebP at 800×500 for a course card
+(e.g. with [squoosh.app](https://squoosh.app)). Real photos of your classroom and students work best.
+
+### Photo credits
+Current photos are from [Unsplash](https://unsplash.com/license). They are free to use commercially,
+need no attribution, and have no watermarks.
+
+| File | Photo |
+|---|---|
+| hero-*.webp, og.jpg | https://images.unsplash.com/photo-1522202176988-66273c2fd55f |
+| computer-basic-to-advance | https://unsplash.com/photos/people-working-at-university-computer-workspace-bK5t_WPETow |
+| dca-adca-ccc | https://unsplash.com/photos/a-woman-showing-a-woman-something-on-the-laptop-ukDFRP2RNA0 |
+| digital-marketing | https://unsplash.com/photos/digital-marketing-artwork-on-brown-wooden-surface-SB0WARG16HI |
+| ai-tools-prompt-engineering | https://images.unsplash.com/photo-1677442136019-21780ecad995 |
+| power-bi-data-analytics | https://unsplash.com/photos/graphs-of-performance-analytics-on-a-laptop-screen-JKUTrJ4vK00 |
+| tally-prime-gst | https://unsplash.com/photos/person-holding-paper-near-pen-and-calculator-xoU52jUVUXA |
+| java-python-cpp | https://unsplash.com/photos/a-computer-screen-with-a-bunch-of-code-on-it-ieic5Tq8YMk |
+| spoken-english-kids | https://unsplash.com/photos/woman-standing-in-front-of-children-N_aihp118p8 |
 
 ## 📞 Contact details, hours & social links
 Edit the `INSTITUTE` object at the top of `src/data/instituteData.js`
-(name, phone, WhatsApp number, Instagram, address, opening hours).
+(full name and short name, phone, WhatsApp number, Instagram, address, opening hours).
 
 ## 🧪 Testing
 

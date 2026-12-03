@@ -21,6 +21,21 @@ test.describe('Page basics', () => {
     expect(text).not.toMatch(/₹/);
   });
 
+  test('serves every image from the site itself (no hotlinked photos)', async ({ page }) => {
+    const external = [];
+    page.on('request', (r) => {
+      const url = new URL(r.url());
+      if (r.resourceType() === 'image' && url.origin !== new URL(page.url()).origin && !/google|gstatic/.test(url.host)) {
+        external.push(r.url());
+      }
+    });
+    await page.reload();
+    await page.locator('#courses').scrollIntoViewIfNeeded();
+    await page.locator('footer').scrollIntoViewIfNeeded();
+    await page.waitForLoadState('networkidle');
+    expect(external).toEqual([]);
+  });
+
   test('loads without JavaScript errors', async ({ page }) => {
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -46,7 +61,7 @@ test.describe('Page basics', () => {
 
 test.describe('Hero', () => {
   test('shows the logo, headline and actions in the first screen', async ({ page }) => {
-    const logo = page.getByRole('link', { name: 'Digitrum Institute' });
+    const logo = page.getByRole('link', { name: 'Digitrum Computer & Digital Marketing Academy' });
     await expect(logo).toBeVisible();
     await expect(logo).toHaveText('DDigitrum.');
     await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
@@ -71,7 +86,7 @@ test.describe('Hero', () => {
   test('top-right Enquire button and logo are really clickable (not covered)', async ({ page }) => {
     for (const el of [
       page.getByRole('button', { name: 'Enquire', exact: true }),
-      page.getByRole('link', { name: 'Digitrum Institute' }),
+      page.getByRole('link', { name: 'Digitrum Computer & Digital Marketing Academy' }),
     ]) {
       const box = await el.boundingBox();
       const topmost = await page.evaluate(
@@ -122,6 +137,35 @@ test.describe('Courses', () => {
     const buttons = page.locator('#courses article').getByRole('button', { name: 'Join now' });
     const tops = await Promise.all([0, 1, 2].map(async (i) => (await buttons.nth(i).boundingBox()).y));
     expect(new Set(tops.map(Math.round)).size).toBe(1);
+  });
+});
+
+test.describe('Course details', () => {
+  test('tapping a card opens its details, which scroll and lead to enquiry', async ({ page }) => {
+    const card = page.locator('#courses article').nth(2);
+    const title = await card.getByRole('heading').innerText();
+    await card.click({ position: { x: 30, y: 30 } }); // on the photo, not the title
+
+    const sheet = page.getByRole('dialog', { name: `${title} course details` });
+    await expect(sheet).toBeVisible();
+    await expect(sheet.getByRole('heading', { name: "What you'll learn" })).toBeAttached();
+
+    // Long syllabus scrolls inside the sheet; the enquire button stays on screen
+    const enquire = sheet.getByRole('button', { name: 'Enquire about this course' });
+    await sheet.getByRole('heading', { name: 'After this course' }).scrollIntoViewIfNeeded();
+    await expect(sheet.getByRole('heading', { name: 'After this course' })).toBeInViewport();
+    await expect(enquire).toBeInViewport();
+
+    await enquire.click();
+    const contact = page.getByRole('dialog', { name: 'Contact options' });
+    await expect(contact).toContainText(`Enquiring about ${title}`);
+    await expect(sheet).toBeHidden();
+  });
+
+  test('"Join now" still goes straight to enquiry, not details', async ({ page }) => {
+    await page.locator('#courses article').first().getByRole('button', { name: 'Join now' }).click();
+    await expect(page.getByRole('dialog', { name: 'Contact options' })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: /course details/ })).toHaveCount(0);
   });
 });
 
@@ -229,6 +273,8 @@ test.describe('Responsive layout', () => {
     const small = await page.$$eval('button, .tap-target', (els) =>
       els
         .filter((el) => el.offsetParent !== null)
+        // Course-title buttons stretch over the whole card (::after), so the card is the tap area
+        .filter((el) => !el.hasAttribute('data-card-link'))
         .map((el) => ({ label: el.getAttribute('aria-label') || el.textContent.trim(), r: el.getBoundingClientRect() }))
         .filter(({ r }) => r.height < 44 || r.width < 44)
         .map(({ label, r }) => `${label} (${Math.round(r.width)}x${Math.round(r.height)})`)

@@ -1,10 +1,10 @@
-// Hero background photo. Served at several widths so phones get a light file and
-// big/retina screens stay sharp. vite.config.js also preloads it from here.
-const HERO_BASE =
-  'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80';
+// Hero background photo, stored locally in public/images/ at several widths so
+// phones get a light file and big/retina screens stay sharp.
+// vite.config.js also preloads it from here.
+const WIDTHS = [640, 1080, 1600, 2000];
 
-export const HERO_IMG = `${HERO_BASE}&w=1600`;
-export const HERO_SRCSET = [640, 1080, 1600, 2400].map((w) => `${HERO_BASE}&w=${w} ${w}w`).join(', ');
+export const HERO_IMG = '/images/hero-1600.webp';
+export const HERO_SRCSET = WIDTHS.map((w) => `/images/hero-${w}.webp ${w}w`).join(', ');
 export const HERO_SIZES = '100vw';
-// 1200×630 crop for link previews (WhatsApp, Facebook, X)
-export const SHARE_IMG = `${HERO_BASE}&w=1200&h=630`;
+// 1200×630 crop used for link previews (WhatsApp, Facebook, X)
+export const SHARE_IMG_PATH = '/images/og.jpg';

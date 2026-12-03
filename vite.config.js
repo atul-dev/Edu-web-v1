@@ -2,9 +2,11 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { COURSES, INSTITUTE } from './src/data/instituteData.js';
 import { LOCATION } from './src/data/locationData.js';
-import { HERO_IMG, HERO_SIZES, HERO_SRCSET, SHARE_IMG } from './src/data/heroImage.js';
+import { HERO_IMG, HERO_SIZES, HERO_SRCSET, SHARE_IMG_PATH } from './src/data/heroImage.js';
 
 const SITE_URL = `${INSTITUTE.website.replace(/\/$/, '')}/`;
+// Link previews need an absolute image URL
+const SHARE_IMG = `${SITE_URL}${SHARE_IMG_PATH.replace(/^\//, '')}`;
 
 // "727J+4R3, New Canal Rd, Mothrowala, Dehradun, Uttarakhand 248121"
 // → street / city / state / PIN. Falls back to the whole line if the format changes.
@@ -51,7 +53,9 @@ function structuredData() {
         itemOffered: {
           '@type': 'Course',
           name: c.title,
-          description: c.desc,
+          description: c.overview ?? c.desc,
+          ...(c.syllabus && { teaches: c.syllabus }),
+          ...(c.level && { educationalLevel: c.level }),
           provider: { '@id': `${SITE_URL}#organization` },
         },
       })),
@@ -83,7 +87,6 @@ function seoPlugin() {
           },
           injectTo: 'head',
         },
-        { tag: 'link', attrs: { rel: 'preconnect', href: 'https://images.unsplash.com' }, injectTo: 'head' },
         meta({ property: 'og:type', content: 'website' }),
         meta({ property: 'og:site_name', content: INSTITUTE.name }),
         meta({ property: 'og:locale', content: 'en_IN' }),

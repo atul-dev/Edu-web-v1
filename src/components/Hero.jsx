@@ -4,8 +4,8 @@ import { ArrowRightIcon } from './icons';
 import { HERO_IMG, HERO_SIZES, HERO_SRCSET } from '../data/heroImage';
 
 
-// Logo shows just the brand word: "Digitrum Institute" → "Digitrum"
-const BRAND = INSTITUTE.name.split(' ')[0];
+// Logo shows just the short brand word ("Digitrum")
+const BRAND = INSTITUTE.shortName;
 
 export default function Hero({ onContact }) {
   return (
@@ -19,7 +19,7 @@ export default function Hero({ onContact }) {
           src={HERO_IMG}
           srcSet={HERO_SRCSET}
           sizes={HERO_SIZES}
-          alt="Students learning together at Digitrum Institute"
+          alt={`Students learning together at ${INSTITUTE.name}`}
           emoji="🎓"
           className="h-full w-full"
         />

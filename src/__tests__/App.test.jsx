@@ -34,6 +34,21 @@ describe('App', () => {
     );
   });
 
+  it('tapping a course card shows its details; Enquire swaps to the contact sheet', async () => {
+    render(<App />);
+    const course = COURSES[4];
+    const card = screen.getAllByRole('article')[4];
+    await userEvent.click(within(card).getByRole('button', { name: course.title }));
+
+    const details = await screen.findByRole('dialog', { name: `${course.title} course details` });
+    expect(details).toHaveTextContent(course.syllabus[0]);
+    await userEvent.click(within(details).getByRole('button', { name: 'Enquire about this course' }));
+
+    const contact = await screen.findByRole('dialog', { name: 'Contact options' });
+    expect(contact).toHaveTextContent(`Enquiring about ${course.title}`);
+    expect(document.body.style.overflow).toBe('hidden');
+  });
+
   it('a general enquiry after a course enquiry does not keep the old course', async () => {
     render(<App />);
     await userEvent.click(screen.getAllByRole('button', { name: 'Join now' })[0]);

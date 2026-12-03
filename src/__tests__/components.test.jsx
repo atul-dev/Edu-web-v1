@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import BottomNav from '../components/BottomNav';
 import ContactSheet from '../components/ContactSheet';
+import CourseSheet from '../components/CourseSheet';
 import CoursesGrid from '../components/CoursesGrid';
 import Footer from '../components/Footer';
 import Hero from '../components/Hero';
@@ -127,6 +128,16 @@ describe('CoursesGrid', () => {
     expect(document.body).not.toHaveTextContent(/₹|fee/i);
   });
 
+  it('tapping a card title or "View details" opens that course', async () => {
+    const onDetails = vi.fn();
+    render(<CoursesGrid onEnquire={() => {}} onDetails={onDetails} />);
+    const card = screen.getAllByRole('article')[3];
+    await userEvent.click(within(card).getByRole('button', { name: COURSES[3].title }));
+    await userEvent.click(within(card).getByRole('button', { name: `View details: ${COURSES[3].title}` }));
+    expect(onDetails).toHaveBeenCalledTimes(2);
+    expect(onDetails).toHaveBeenCalledWith(COURSES[3]);
+  });
+
   it('"Join now" sends that course title', async () => {
     const onEnquire = vi.fn();
     render(<CoursesGrid onEnquire={onEnquire} />);
@@ -164,7 +175,7 @@ describe('ContactSheet', () => {
     expect(screen.getByText('Python Basics')).toBeInTheDocument();
     const wa = screen.getByRole('link', { name: /whatsapp/i });
     expect(waText(wa.href)).toBe(
-      `Hi ${INSTITUTE.name}! I'd like to join the "Python Basics" course. Please share the details.`
+      `Hi ${INSTITUTE.shortName}! I'd like to join the "Python Basics" course. Please share the details.`
     );
   });
 
@@ -249,5 +260,37 @@ describe('Footer', () => {
       `wa.me/${INSTITUTE.whatsappNumber}`
     );
     expect(screen.getByRole('link', { name: 'Instagram' })).toHaveAttribute('href', INSTITUTE.instagramUrl);
+  });
+});
+
+describe('CourseSheet', () => {
+  const course = COURSES[2];
+
+  it('renders nothing without a course', () => {
+    const { container } = render(<CourseSheet course={null} onClose={() => {}} onEnquire={() => {}} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('shows the overview, syllabus, audience and outcomes', () => {
+    render(<CourseSheet course={course} onClose={() => {}} onEnquire={() => {}} />);
+    const dialog = screen.getByRole('dialog', { name: `${course.title} course details` });
+    expect(within(dialog).getByRole('heading', { level: 2 })).toHaveTextContent(course.title);
+    expect(dialog).toHaveTextContent(course.overview);
+    expect(dialog).toHaveTextContent(course.duration);
+    [...course.syllabus, ...course.suitableFor, ...course.outcomes].forEach((item) =>
+      expect(within(dialog).getByText(item)).toBeInTheDocument()
+    );
+    expect(within(dialog).getByRole('img')).toHaveAttribute('src', course.img);
+  });
+
+  it('enquires about the course and closes', async () => {
+    const onClose = vi.fn();
+    const onEnquire = vi.fn();
+    render(<CourseSheet course={course} onClose={onClose} onEnquire={onEnquire} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Enquire about this course' }));
+    expect(onEnquire).toHaveBeenCalledWith(course.title);
+    await userEvent.click(screen.getByRole('button', { name: 'Close course details' }));
+    await userEvent.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledTimes(2);
   });
 });
