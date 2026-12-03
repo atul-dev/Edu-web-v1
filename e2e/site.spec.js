@@ -203,19 +203,23 @@ test.describe('Contact sheet', () => {
   });
 
   test('page cannot scroll behind the open sheet', async ({ page }) => {
-    await page.getByRole('button', { name: 'Contact' }).click();
+    await page.getByRole('button', { name: 'Enquire', exact: true }).click();
     await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
     await page.keyboard.press('Escape');
     await expect(page.locator('body')).not.toHaveCSS('overflow', 'hidden');
   });
 
   test('call link uses the tel: scheme', async ({ page }) => {
-    await page.getByRole('button', { name: 'Contact' }).click();
+    await page.getByRole('button', { name: 'Enquire', exact: true }).click();
     await expect(page.getByRole('link', { name: /call us/i })).toHaveAttribute('href', /^tel:\+\d+$/);
   });
 });
 
 test.describe('Bottom navigation', () => {
+  test.beforeEach(({}, testInfo) => {
+    test.skip(!isMobile(testInfo), 'phones only: desktop uses the top bar');
+  });
+
   test('scrolls to sections and highlights the current one', async ({ page }) => {
     const nav = page.getByRole('navigation', { name: 'Primary' });
     await expect(nav).toBeVisible();
@@ -237,6 +241,67 @@ test.describe('Bottom navigation', () => {
     const nav = await page.getByRole('navigation', { name: 'Primary' }).boundingBox();
     const copyright = await page.getByText(/All rights reserved/).boundingBox();
     expect(copyright.y + copyright.height).toBeLessThanOrEqual(nav.y);
+  });
+});
+
+test.describe('Desktop top bar', () => {
+  test('is shown instead of the bottom bar on desktop, and hidden on phones', async ({ page }, testInfo) => {
+    const top = page.getByRole('navigation', { name: 'Main' });
+    const bottom = page.getByRole('navigation', { name: 'Primary' });
+    if (isMobile(testInfo)) {
+      await expect(top).toBeHidden();
+      await expect(bottom).toBeVisible();
+    } else {
+      await expect(top).toBeVisible();
+      await expect(bottom).toBeHidden();
+    }
+  });
+
+  test.describe('on desktop', () => {
+    test.beforeEach(({}, testInfo) => {
+      test.skip(isMobile(testInfo), 'desktop only');
+    });
+
+    test('links jump to sections without the heading hiding under the bar', async ({ page }) => {
+      const nav = page.getByRole('navigation', { name: 'Main' });
+      await nav.getByRole('link', { name: 'About' }).click();
+      const heading = page.getByRole('heading', { name: 'A calm place to learn' });
+      await expect(heading).toBeInViewport();
+      await expect(nav.getByRole('link', { name: 'About' })).toHaveAttribute('aria-current', 'page');
+
+      await page.waitForTimeout(800); // let smooth scrolling finish
+      const bar = await page.locator('header').boundingBox();
+      const title = await heading.boundingBox();
+      expect(title.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+    });
+
+    test('the Courses menu lists every course and opens its details', async ({ page }) => {
+      const nav = page.getByRole('navigation', { name: 'Main' });
+      const cards = await page.locator('#courses article').count();
+      await nav.getByRole('link', { name: 'Courses' }).hover();
+      const items = nav.getByRole('listitem');
+      await expect(items).toHaveCount(cards);
+
+      const title = await items.nth(1).locator('.font-bold').innerText();
+      await items.nth(1).getByRole('button').click();
+      await expect(page.getByRole('dialog', { name: `${title} course details` })).toBeVisible();
+    });
+
+    test('details open as a centred window, not a bottom sheet', async ({ page }) => {
+      await page.locator('#courses article').first().getByRole('button', { name: 'Join now' }).click();
+      const dialog = page.getByRole('dialog', { name: 'Contact options' });
+      await page.waitForTimeout(400);
+      const panel = await dialog.locator('.pointer-events-auto').boundingBox();
+      const vp = page.viewportSize();
+      expect(Math.abs(panel.x + panel.width / 2 - vp.width / 2)).toBeLessThan(2);
+      expect(panel.y + panel.height).toBeLessThan(vp.height - 10);
+    });
+
+    test('calling is one click from the top bar', async ({ page }) => {
+      await expect(
+        page.getByRole('banner').getByRole('link', { name: '+91 87440 75807' })
+      ).toHaveAttribute('href', /^tel:\+\d+$/);
+    });
   });
 });
 
@@ -293,7 +358,7 @@ test.describe('Accessibility', () => {
   });
 
   test('no serious or critical issues with the contact sheet open', async ({ page }) => {
-    await page.getByRole('button', { name: 'Contact' }).click();
+    await page.getByRole('button', { name: 'Enquire', exact: true }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.waitForTimeout(400); // slide-in animation
     const results = await new AxeBuilder({ page }).include('[role="dialog"]').analyze();

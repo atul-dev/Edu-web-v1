@@ -1,11 +1,8 @@
 import SkeletonImage from './SkeletonImage';
+import Logo from './Logo';
 import { INSTITUTE } from '../data/instituteData';
 import { ArrowRightIcon } from './icons';
 import { HERO_IMG, HERO_SIZES, HERO_SRCSET } from '../data/heroImage';
-
-
-// Logo shows just the short brand word ("Digitrum")
-const BRAND = INSTITUTE.shortName;
 
 export default function Hero({ onContact }) {
   return (
@@ -24,41 +21,33 @@ export default function Hero({ onContact }) {
           className="h-full w-full"
         />
       </div>
-      {/* Photo stays clear at the top, fades to the page colour behind the text */}
+      {/* Phones: photo stays clear at the top, fades to the page colour behind the text */}
       <div
-        className="absolute inset-0 bg-gradient-to-b from-transparent from-15% via-white/75 via-55% to-stone-50 to-90%"
+        className="absolute inset-0 bg-gradient-to-b from-transparent from-15% via-white/75 via-55% to-stone-50 to-90% md:hidden"
         aria-hidden="true"
       />
       {/* Light fade behind the brand row so the name stays readable */}
       <div
-        className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-white/80 to-transparent"
+        className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-white/80 to-transparent md:hidden"
+        aria-hidden="true"
+      />
+      {/* Desktop: text sits on the left, so the photo fades from the left instead */}
+      <div
+        className="absolute inset-0 hidden bg-gradient-to-r from-stone-50 from-25% via-white/80 via-50% to-transparent md:block"
+        aria-hidden="true"
+      />
+      <div
+        className="absolute inset-x-0 bottom-0 hidden h-32 bg-gradient-to-b from-transparent to-stone-50 md:block"
         aria-hidden="true"
       />
 
-      {/* Brand row — z-10 keeps it above the hero content block, which covers the
-          whole section and would otherwise swallow taps on Enquire and the logo */}
-      <div className="absolute inset-x-0 top-0 z-10 pt-safe">
+      {/* Phone brand row (desktop uses the top bar instead) — z-10 keeps it above the
+          hero content block, which covers the whole section and would otherwise
+          swallow taps on Enquire and the logo */}
+      <div className="absolute inset-x-0 top-0 z-10 pt-safe md:hidden">
         <div className="mx-auto flex max-w-md items-center justify-between px-5 py-4">
           {/* Logo: monogram tile + single-word wordmark with a blue accent dot */}
-          <a
-            href="#home"
-            aria-label={INSTITUTE.name}
-            className="flex h-12 items-center gap-2.5 rounded-full bg-white/85 pl-1.5 pr-5 shadow-sm ring-1 ring-white/60 backdrop-blur"
-          >
-            <span
-              aria-hidden="true"
-              className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-blue-500 to-blue-700 font-display text-lg font-bold text-white shadow-md shadow-blue-600/30"
-            >
-              {BRAND.charAt(0)}
-            </span>
-            <span
-              aria-hidden="true"
-              className="font-display text-[1.4rem] font-bold leading-none tracking-tight text-slate-900"
-            >
-              {BRAND}
-              <span className="text-blue-600">.</span>
-            </span>
-          </a>
+          <Logo className="bg-white/85 shadow-sm ring-1 ring-white/60 backdrop-blur" />
           <button
             onClick={onContact}
             className="tap-target flex h-11 items-center rounded-full border border-blue-200 bg-white/80 px-4 text-fluid-xs font-bold text-blue-700 backdrop-blur transition active:scale-95"
@@ -69,7 +58,8 @@ export default function Hero({ onContact }) {
       </div>
 
       {/* Hero content */}
-      <div className="relative mx-auto flex min-h-[100svh] max-w-md flex-col justify-end px-5 pb-14 pt-safe">
+      <div className="relative mx-auto flex min-h-[100svh] max-w-md flex-col justify-end px-5 pb-14 pt-safe md:min-h-[min(88vh,760px)] md:max-w-5xl md:justify-center md:pb-20 md:pt-28">
+        <div className="md:max-w-xl">
         <span className="inline-flex w-fit items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1.5 text-fluid-xs font-semibold text-blue-700">
           <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
           Admissions open · New batch starts Monday
@@ -91,7 +81,7 @@ export default function Hero({ onContact }) {
         </p>
 
         {/* Blue primary action */}
-        <div className="mt-6 grid grid-cols-2 gap-3">
+        <div className="mt-6 grid grid-cols-2 gap-3 md:mt-8 md:max-w-md">
           <button
             onClick={onContact}
             className="tap-target flex h-12 items-center justify-center rounded-2xl bg-blue-600 text-fluid-sm font-bold text-white shadow-lg shadow-blue-600/15 transition hover:bg-blue-700 active:scale-[0.97]"
@@ -105,6 +95,7 @@ export default function Hero({ onContact }) {
             See courses
             <ArrowRightIcon className="h-4 w-4" />
           </a>
+        </div>
         </div>
       </div>
     </section>

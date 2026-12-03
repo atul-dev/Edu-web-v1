@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 /**
  * Slide-up sheet shared by the contact and course-details sheets.
+ * On desktop (768px and up) it shows as a centred window instead.
  * Handles the slide in/out animation, Escape, tapping the backdrop and
  * locking page scroll while open. Content taller than the screen scrolls.
  */
@@ -45,19 +46,25 @@ export default function BottomSheet({ open, onClose, label, children, footer }) 
         }`}
       />
 
-      {/* Sheet panel */}
-      <div
-        className={`absolute inset-x-0 bottom-0 mx-auto flex max-h-[90svh] w-full max-w-md flex-col rounded-t-3xl border-t border-stone-200 bg-white shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] md:max-w-lg ${
-          shown ? 'translate-y-0' : 'translate-y-full'
-        }`}
-      >
-        <div className={`overflow-y-auto overscroll-contain p-5 ${footer ? '' : 'pb-safe'}`}>
-          <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-stone-300" aria-hidden="true" />
-          {children}
+      {/* Positions the panel: bottom edge on phones, centred on desktop.
+          pointer-events-none lets clicks around the panel reach the backdrop. */}
+      <div className="pointer-events-none absolute inset-0 flex items-end justify-center md:items-center md:p-6">
+        {/* Sheet panel */}
+        <div
+          className={`pointer-events-auto flex max-h-[90svh] w-full max-w-md flex-col rounded-t-3xl border-t border-stone-200 bg-white shadow-2xl transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] md:max-h-[85vh] md:max-w-xl md:rounded-3xl md:border ${
+            shown ? 'translate-y-0 md:opacity-100' : 'translate-y-full md:translate-y-6 md:opacity-0'
+          }`}
+        >
+          <div className={`overflow-y-auto overscroll-contain p-5 md:p-7 ${footer ? '' : 'pb-safe'}`}>
+            <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-stone-300 md:hidden" aria-hidden="true" />
+            {children}
+          </div>
+          {footer && (
+            <div className="border-t border-stone-200 bg-white px-5 pt-3 pb-safe md:rounded-b-3xl md:px-7 md:pb-5">
+              {footer}
+            </div>
+          )}
         </div>
-        {footer && (
-          <div className="border-t border-stone-200 bg-white px-5 pt-3 pb-safe">{footer}</div>
-        )}
       </div>
     </div>
   );

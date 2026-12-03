@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import BottomNav from './components/BottomNav';
+import TopNav from './components/TopNav';
 import ContactSheet from './components/ContactSheet';
 import CourseSheet from './components/CourseSheet';
 import Hero from './components/Hero';
@@ -33,7 +34,7 @@ export default function App() {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, []);
 
-  // Highlight the matching bottom-nav item while scrolling
+  // Highlight the matching nav item (bottom bar on phones, top bar on desktop) while scrolling
   useEffect(() => {
     const sections = ['home', 'courses', 'about']
       .map((id) => document.getElementById(id))
@@ -54,11 +55,12 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-stone-50">
+      <TopNav activeId={activeId} onContact={() => openContact()} onDetails={setDetailCourse} />
       <main>
         <Hero onContact={() => openContact()} />
         <CoursesGrid onEnquire={openContact} onDetails={setDetailCourse} />
         <AboutSection onContact={() => openContact()} />
-        <Footer />
+        <Footer onDetails={setDetailCourse} />
       </main>
 
       <BottomNav activeId={activeId} onNavigate={scrollToSection} onContact={() => openContact()} />

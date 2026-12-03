@@ -21,7 +21,7 @@ export const INSTITUTE = {
   address: '727J+4R3, New Canal Rd, Mothrowala, Dehradun, Uttarakhand 248121',
   hours: [
     { day: 'Mon – Fri', time: '11:00 AM – 6:00 PM' },
-    { day: 'Saturday,Sunday', time: 'Closed' },
+    { day: 'Saturday, Sunday', time: 'Closed' },
   ],
 };
 

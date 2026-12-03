@@ -11,7 +11,7 @@ export default function BottomNav({ activeId, onNavigate, onContact }) {
   return (
     <nav
       aria-label="Primary"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white/90 pb-safe backdrop-blur-lg"
+      className="fixed inset-x-0 bottom-0 z-40 border-t md:hidden border-stone-200 bg-white/90 pb-safe backdrop-blur-lg"
     >
       <div className="mx-auto grid max-w-md grid-cols-4">
         {ITEMS.map(({ id, label, Icon }) => {

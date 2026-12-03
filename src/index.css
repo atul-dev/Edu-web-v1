@@ -12,6 +12,16 @@
     @apply bg-stone-50 text-slate-700 antialiased;
   }
 
+  /* Keep section headings clear of the fixed desktop top bar when jumping to them */
+  @media (min-width: 768px) {
+    section[id] {
+      scroll-margin-top: 72px;
+    }
+    section#home {
+      scroll-margin-top: 0;
+    }
+  }
+
   ::selection {
     @apply bg-blue-100 text-blue-900;
   }

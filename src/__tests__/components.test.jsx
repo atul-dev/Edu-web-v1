@@ -10,6 +10,7 @@ import Footer from '../components/Footer';
 import Hero from '../components/Hero';
 import LocationMap from '../components/LocationMap';
 import SkeletonImage from '../components/SkeletonImage';
+import TopNav from '../components/TopNav';
 import { COURSES, INSTITUTE } from '../data/instituteData';
 import { mapsDirectionsUrl, mapsEmbedUrl, mapsOpenUrl } from '../data/locationData';
 
@@ -292,5 +293,36 @@ describe('CourseSheet', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Close course details' }));
     await userEvent.keyboard('{Escape}');
     expect(onClose).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('TopNav (desktop)', () => {
+  it('links to each section and marks the current one', () => {
+    render(<TopNav activeId="about" onContact={() => {}} />);
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+    expect(within(nav).getByRole('link', { name: 'Courses' })).toHaveAttribute('href', '#courses');
+    expect(within(nav).getByRole('link', { name: 'About' })).toHaveAttribute('aria-current', 'page');
+    expect(within(nav).getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('the Courses menu lists every course and opens its details', async () => {
+    const onDetails = vi.fn();
+    render(<TopNav activeId="home" onContact={() => {}} onDetails={onDetails} />);
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+    expect(within(nav).getAllByRole('listitem')).toHaveLength(COURSES.length);
+    await userEvent.click(within(nav).getByRole('button', { name: new RegExp(COURSES[3].title) }));
+    expect(onDetails).toHaveBeenCalledWith(COURSES[3]);
+  });
+
+  it('has the logo, a call link and an Enquire button', async () => {
+    const onContact = vi.fn();
+    render(<TopNav activeId="home" onContact={onContact} />);
+    expect(screen.getByRole('link', { name: INSTITUTE.name })).toHaveAttribute('href', '#home');
+    expect(screen.getByRole('link', { name: INSTITUTE.phoneDisplay })).toHaveAttribute(
+      'href',
+      `tel:${INSTITUTE.phoneE164}`
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Enquire' }));
+    expect(onContact).toHaveBeenCalled();
   });
 });
