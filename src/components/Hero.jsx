@@ -1,13 +1,8 @@
 import SkeletonImage from './SkeletonImage';
 import { INSTITUTE } from '../data/instituteData';
 import { ArrowRightIcon } from './icons';
+import { HERO_IMG, HERO_SIZES, HERO_SRCSET } from '../data/heroImage';
 
-
-// Served at several widths so phones get a light file and big/retina screens stay sharp.
-const HERO_BASE =
-  'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80';
-const HERO_IMG = `${HERO_BASE}&w=1600`;
-const HERO_SRCSET = [640, 1080, 1600, 2400].map((w) => `${HERO_BASE}&w=${w} ${w}w`).join(', ');
 
 // Logo shows just the brand word: "Digitrum Institute" → "Digitrum"
 const BRAND = INSTITUTE.name.split(' ')[0];
@@ -23,7 +18,7 @@ export default function Hero({ onContact }) {
           eager
           src={HERO_IMG}
           srcSet={HERO_SRCSET}
-          sizes="100vw"
+          sizes={HERO_SIZES}
           alt="Students learning together at Digitrum Institute"
           emoji="🎓"
           className="h-full w-full"
@@ -80,15 +75,19 @@ export default function Hero({ onContact }) {
           Admissions open · New batch starts Monday
         </span>
 
+        {/* The small first line carries the search keywords; the slogan stays the visual headline */}
         <h1 className="mt-4 font-display text-fluid-3xl font-semibold tracking-tight text-slate-900">
+          <span className="mb-2 block font-sans text-fluid-sm font-bold tracking-normal text-blue-700">
+            Computer &amp; Digital Marketing Courses in {INSTITUTE.city}
+          </span>
           Learn calmly.
           <br />
           Grow confidently.
         </h1>
 
         <p className="mt-3 max-w-sm text-fluid-base text-stone-600">
-          Small-batch computer & art classes — patient teaching, practical skills, and a
-          quiet space that helps you focus.
+          Small-batch computer, digital marketing &amp; AI courses in {INSTITUTE.city} — patient
+          teaching, practical skills, and a quiet space that helps you focus.
         </p>
 
         {/* Blue primary action */}

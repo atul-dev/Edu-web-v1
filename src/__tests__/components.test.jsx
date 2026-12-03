@@ -26,6 +26,12 @@ describe('SkeletonImage', () => {
     expect(container.querySelector('.animate-shimmer')).toBeNull();
   });
 
+  it('shows eager (above-the-fold) images straight away, without a fade', () => {
+    render(<SkeletonImage src="/hero.jpg" alt="Hero" eager />);
+    expect(screen.getByAltText('Hero')).toHaveClass('opacity-100');
+    expect(screen.getByAltText('Hero')).not.toHaveClass('transition-opacity');
+  });
+
   it('falls back to the emoji tile if the image fails', () => {
     render(<SkeletonImage src="/broken.jpg" alt="Broken" emoji="🖍️" />);
     fireEvent.error(screen.getByAltText('Broken'));
@@ -50,10 +56,10 @@ describe('Hero', () => {
     expect(logo).not.toHaveTextContent(/institute/i);
   });
 
-  it('shows the headline and a described hero image', () => {
+  it('shows the headline with the city keyword and a described hero image', () => {
     render(<Hero onContact={() => {}} />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Learn calmly.Grow confidently.'
+      `Computer & Digital Marketing Courses in ${INSTITUTE.city}Learn calmly.Grow confidently.`
     );
     expect(screen.getByAltText(`Students learning together at ${INSTITUTE.name}`)).toBeInTheDocument();
   });
@@ -80,7 +86,7 @@ describe('Hero', () => {
 
 describe('CoursesGrid', () => {
   const computer = COURSES.filter((c) => c.category === 'Computer');
-  const art = COURSES.filter((c) => c.category === 'Art');
+  const kids = COURSES.filter((c) => c.category === 'Kids');
 
   it('shows every course by default', () => {
     render(<CoursesGrid onEnquire={() => {}} />);
@@ -99,10 +105,10 @@ describe('CoursesGrid', () => {
 
   it('filters by category and back to All', async () => {
     render(<CoursesGrid onEnquire={() => {}} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Art' }));
-    expect(screen.getAllByRole('article')).toHaveLength(art.length);
-    expect(screen.getByRole('button', { name: 'Art' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText(`Showing ${art.length} of ${COURSES.length} courses`)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Kids' }));
+    expect(screen.getAllByRole('article')).toHaveLength(kids.length);
+    expect(screen.getByRole('button', { name: 'Kids' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText(`Showing ${kids.length} of ${COURSES.length} courses`)).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Computer' }));
     expect(screen.getAllByRole('article')).toHaveLength(computer.length);
@@ -114,7 +120,8 @@ describe('CoursesGrid', () => {
   it('shows course details but no prices', () => {
     render(<CoursesGrid onEnquire={() => {}} />);
     const first = screen.getAllByRole('article')[0];
-    expect(within(first).getByRole('heading')).toHaveTextContent(COURSES[0].title);
+    // Emoji is kept out of the heading so search engines see a clean course name
+    expect(within(first).getByRole('heading').textContent).toBe(COURSES[0].title);
     expect(first).toHaveTextContent(COURSES[0].duration);
     expect(first).toHaveTextContent(COURSES[0].schedule);
     expect(document.body).not.toHaveTextContent(/₹|fee/i);

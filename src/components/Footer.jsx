@@ -10,7 +10,7 @@ export default function Footer() {
     <footer className="border-t border-stone-200 bg-white px-5 pb-32 pt-10 text-center">
       <p className="font-display text-fluid-lg font-semibold text-slate-900">{INSTITUTE.name}</p>
       <p className="mt-1 text-fluid-xs text-stone-500">
-        Computer & art classes · Small batches, big confidence
+        Computer, digital marketing &amp; AI courses in {INSTITUTE.city} · Small batches, big confidence
       </p>
 
       {/* Social links — both 44px+ tap targets */}

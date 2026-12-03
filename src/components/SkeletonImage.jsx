@@ -57,8 +57,10 @@ export default function SkeletonImage({
           decoding="async"
           onLoad={() => setLoaded(true)}
           onError={() => setFailed(true)}
-          className={`h-full w-full object-cover transition-opacity duration-700 ease-out ${
-            loaded ? 'opacity-100' : 'opacity-0'
+          // Eager (above-the-fold) images show straight away: browsers ignore invisible
+          // images when timing Largest Contentful Paint, so a fade-in delays it.
+          className={`h-full w-full object-cover ${
+            eager ? 'opacity-100' : `transition-opacity duration-700 ease-out ${loaded ? 'opacity-100' : 'opacity-0'}`
           } ${imgClassName}`}
         />
       )}

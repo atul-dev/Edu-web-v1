@@ -1,13 +1,16 @@
 import { useState } from 'react';
 import SectionHeading from './SectionHeading';
 import SkeletonImage from './SkeletonImage';
-import { COURSES } from '../data/instituteData';
+import { COURSES, INSTITUTE } from '../data/instituteData';
 import { CalendarIcon, ClockIcon } from './icons';
 
 // Soft badge colours per category (unknown categories fall back to stone)
 const BADGE = {
   Computer: 'bg-sky-100 text-sky-700',
-  Art: 'bg-rose-100 text-rose-700',
+  'Digital & AI': 'bg-violet-100 text-violet-700',
+  Accounting: 'bg-emerald-100 text-emerald-700',
+  Programming: 'bg-amber-100 text-amber-800',
+  Kids: 'bg-rose-100 text-rose-700',
 };
 
 export default function CoursesGrid({ onEnquire }) {
@@ -52,7 +55,7 @@ export default function CoursesGrid({ onEnquire }) {
           >
             <SkeletonImage
               src={course.img}
-              alt={course.title}
+              alt={`${course.title} course at ${INSTITUTE.name}, ${INSTITUTE.city}`}
               emoji={course.emoji}
               className="aspect-[16/10] shrink-0"
             />
@@ -69,9 +72,15 @@ export default function CoursesGrid({ onEnquire }) {
                 </span>
               </div>
 
-              <h3 className="font-display text-fluid-lg font-semibold text-slate-900">
-                {course.emoji} {course.title}
-              </h3>
+              {/* Emoji sits outside the heading so search engines read a clean course name */}
+              <div className="flex items-start gap-2">
+                <span aria-hidden="true" className="text-fluid-lg leading-snug">
+                  {course.emoji}
+                </span>
+                <h3 className="font-display text-fluid-lg font-semibold text-slate-900">
+                  {course.title}
+                </h3>
+              </div>
               <p className="text-fluid-xs text-stone-500">{course.desc}</p>
 
               <div className="flex flex-wrap gap-x-4 gap-y-1 text-fluid-xs text-stone-500">

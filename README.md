@@ -19,7 +19,7 @@ Open `src/data/instituteData.js` and edit the `COURSES` array.
 {
   id: 'unique-id',
   title: 'New Course Name',
-  category: 'Computer',          // or 'Art', or any new name — chips update automatically
+  category: 'Computer',          // or 'Digital & AI', 'Kids', or any new name — chips update automatically
   emoji: '🖥️',
   desc: 'One line about the course.',
   duration: '3 months',
@@ -55,3 +55,10 @@ npm run test:all   # both
   layout on phone widths, tap targets, the contact sheet, Google Maps links, and accessibility (axe).
 - First time on a new machine: `npx playwright install chromium webkit`.
 - If an end-to-end test fails, open the report with `npx playwright show-report`.
+
+## 🔎 SEO
+- The page title and search description are in `index.html`.
+- The canonical URL, link previews (WhatsApp/Facebook), the hero image preload, structured data for Google,
+  `robots.txt` and `sitemap.xml` are all generated at build time from `src/data/*.js` (see `seoPlugin` in
+  `vite.config.js`). Edit the data files, not the generated output.
+- The live domain is `INSTITUTE.website` in `src/data/instituteData.js`.

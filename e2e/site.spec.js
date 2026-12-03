@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
 
 test.describe('Page basics', () => {
   test('has the right title, description and language', async ({ page }) => {
-    await expect(page).toHaveTitle('Digitrum Institute · Computer & Art Classes');
+    await expect(page).toHaveTitle('Computer & Digital Marketing Courses in Dehradun | Digitrum');
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Digitrum/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   });
@@ -97,11 +97,11 @@ test.describe('Courses', () => {
     const total = await cards.count();
     expect(total).toBeGreaterThan(0);
 
-    await page.getByRole('button', { name: 'Art', exact: true }).click();
-    const art = await cards.count();
-    expect(art).toBeGreaterThan(0);
-    expect(art).toBeLessThan(total);
-    await expect(page.getByText(`Showing ${art} of ${total} courses`)).toBeVisible();
+    await page.getByRole('button', { name: 'Kids', exact: true }).click();
+    const kids = await cards.count();
+    expect(kids).toBeGreaterThan(0);
+    expect(kids).toBeLessThan(total);
+    await expect(page.getByText(`Showing ${kids} of ${total} courses`)).toBeVisible();
 
     await page.getByRole('button', { name: 'All', exact: true }).click();
     await expect(cards).toHaveCount(total);
@@ -128,7 +128,7 @@ test.describe('Courses', () => {
 test.describe('Contact sheet', () => {
   test('"Join now" opens WhatsApp prefilled with the course', async ({ page }) => {
     const card = page.locator('#courses article').first();
-    const title = (await card.getByRole('heading').innerText()).replace(/^\S+\s/, ''); // drop emoji
+    const title = await card.getByRole('heading').innerText();
     await card.getByRole('button', { name: 'Join now' }).click();
 
     const dialog = page.getByRole('dialog', { name: 'Contact options' });
