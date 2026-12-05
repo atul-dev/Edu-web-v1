@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 // Unit tests for the editable data files. These catch the mistakes most likely
 // to happen when someone edits instituteData.js / locationData.js by hand.
 import { describe, expect, it } from 'vitest';
@@ -114,5 +115,28 @@ describe('Local images', () => {
   it('every course image file exists in public/', async () => {
     const { existsSync } = await import('node:fs');
     COURSES.forEach((c) => expect(existsSync(`public${c.img}`), c.img).toBe(true));
+  });
+});
+
+describe('course line-up', () => {
+  it('has separate cards for CCC, DCA and ADCA, and for Python, Java and C++', () => {
+    const ids = COURSES.map((c) => c.id);
+    ['ccc', 'dca', 'adca', 'python', 'java', 'cpp'].forEach((id) => expect(ids).toContain(id));
+    expect(COURSES.filter((c) => c.category === 'Programming')).toHaveLength(3);
+  });
+
+  it('no longer offers the kids course', () => {
+    expect(COURSES.some((c) => c.category === 'Kids')).toBe(false);
+  });
+
+  it('every course image exists', () => {
+    COURSES.forEach((c) => expect(existsSync(`public${c.img}`), c.img).toBe(true));
+  });
+});
+
+describe('Why Digitrum list', () => {
+  it('drops the removed claims', () => {
+    expect(FEATURES).not.toContain('AI-enabled learning in every course');
+    expect(FEATURES).not.toContain('Small batches of max 12 students');
   });
 });

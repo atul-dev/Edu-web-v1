@@ -112,11 +112,11 @@ test.describe('Courses', () => {
     const total = await cards.count();
     expect(total).toBeGreaterThan(0);
 
-    await page.getByRole('button', { name: 'Kids', exact: true }).click();
-    const kids = await cards.count();
-    expect(kids).toBeGreaterThan(0);
-    expect(kids).toBeLessThan(total);
-    await expect(page.getByText(`Showing ${kids} of ${total} courses`)).toBeVisible();
+    await page.getByRole('button', { name: 'Programming', exact: true }).click();
+    const programming = await cards.count();
+    expect(programming).toBe(3);
+    expect(programming).toBeLessThan(total);
+    await expect(page.getByText(`Showing ${programming} of ${total} courses`)).toBeVisible();
 
     await page.getByRole('button', { name: 'All', exact: true }).click();
     await expect(cards).toHaveCount(total);

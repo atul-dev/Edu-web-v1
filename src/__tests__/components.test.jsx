@@ -88,7 +88,7 @@ describe('Hero', () => {
 
 describe('CoursesGrid', () => {
   const computer = COURSES.filter((c) => c.category === 'Computer');
-  const kids = COURSES.filter((c) => c.category === 'Kids');
+  const programming = COURSES.filter((c) => c.category === 'Programming');
 
   it('shows every course by default', () => {
     render(<CoursesGrid onEnquire={() => {}} />);
@@ -107,10 +107,10 @@ describe('CoursesGrid', () => {
 
   it('filters by category and back to All', async () => {
     render(<CoursesGrid onEnquire={() => {}} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Kids' }));
-    expect(screen.getAllByRole('article')).toHaveLength(kids.length);
-    expect(screen.getByRole('button', { name: 'Kids' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText(`Showing ${kids.length} of ${COURSES.length} courses`)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Programming' }));
+    expect(screen.getAllByRole('article')).toHaveLength(programming.length);
+    expect(screen.getByRole('button', { name: 'Programming' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText(`Showing ${programming.length} of ${COURSES.length} courses`)).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Computer' }));
     expect(screen.getAllByRole('article')).toHaveLength(computer.length);
@@ -310,7 +310,7 @@ describe('TopNav (desktop)', () => {
     render(<TopNav activeId="home" onContact={() => {}} onDetails={onDetails} />);
     const nav = screen.getByRole('navigation', { name: 'Main' });
     expect(within(nav).getAllByRole('listitem')).toHaveLength(COURSES.length);
-    await userEvent.click(within(nav).getByRole('button', { name: new RegExp(COURSES[3].title) }));
+    await userEvent.click(within(nav).getByRole('button', { name: (name) => name.startsWith(COURSES[3].title) }));
     expect(onDetails).toHaveBeenCalledWith(COURSES[3]);
   });
 

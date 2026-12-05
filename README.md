@@ -19,7 +19,7 @@ Open `src/data/instituteData.js` and edit the `COURSES` array.
 {
   id: 'unique-id',
   title: 'New Course Name',
-  category: 'Computer',          // or 'Digital & AI', 'Kids', or any new name — chips update automatically
+  category: 'Computer',          // or 'Digital & AI', 'Programming', or any new name — chips update automatically
   emoji: '🖥️',
   desc: 'One line about the course.',
   duration: '3 months',
@@ -49,13 +49,16 @@ need no attribution, and have no watermarks.
 |---|---|
 | hero-*.webp, og.jpg | https://images.unsplash.com/photo-1522202176988-66273c2fd55f |
 | computer-basic-to-advance | https://unsplash.com/photos/people-working-at-university-computer-workspace-bK5t_WPETow |
-| dca-adca-ccc | https://unsplash.com/photos/a-woman-showing-a-woman-something-on-the-laptop-ukDFRP2RNA0 |
+| ccc | https://images.unsplash.com/photo-1434030216411-0b793f4b4173 |
+| dca | https://unsplash.com/photos/a-woman-showing-a-woman-something-on-the-laptop-ukDFRP2RNA0 |
+| adca | https://images.unsplash.com/photo-1513258496099-48168024aec0 |
 | digital-marketing | https://unsplash.com/photos/digital-marketing-artwork-on-brown-wooden-surface-SB0WARG16HI |
 | ai-tools-prompt-engineering | https://images.unsplash.com/photo-1677442136019-21780ecad995 |
 | power-bi-data-analytics | https://unsplash.com/photos/graphs-of-performance-analytics-on-a-laptop-screen-JKUTrJ4vK00 |
 | tally-prime-gst | https://unsplash.com/photos/person-holding-paper-near-pen-and-calculator-xoU52jUVUXA |
-| java-python-cpp | https://unsplash.com/photos/a-computer-screen-with-a-bunch-of-code-on-it-ieic5Tq8YMk |
-| spoken-english-kids | https://unsplash.com/photos/woman-standing-in-front-of-children-N_aihp118p8 |
+| python | https://images.unsplash.com/photo-1526379095098-d400fd0bf935 |
+| java | https://images.unsplash.com/photo-1555066931-4365d14bab8c |
+| cpp | https://images.unsplash.com/photo-1461749280684-dccba630e2f6 |
 
 ## 📞 Contact details, hours & social links
 Edit the `INSTITUTE` object at the top of `src/data/instituteData.js`

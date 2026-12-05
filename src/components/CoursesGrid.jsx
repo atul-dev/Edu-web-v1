@@ -10,7 +10,6 @@ const BADGE = {
   'Digital & AI': 'bg-violet-100 text-violet-700',
   Accounting: 'bg-emerald-100 text-emerald-700',
   Programming: 'bg-amber-100 text-amber-800',
-  Kids: 'bg-rose-100 text-rose-700',
 };
 
 export default function CoursesGrid({ onEnquire, onDetails = () => {} }) {
