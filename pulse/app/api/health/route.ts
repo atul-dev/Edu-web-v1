@@ -14,7 +14,18 @@ export async function GET(): Promise<Response> {
       status: "ok",
       providers: {
         x: { configured: !!config.keys.xai, via: "xAI Responses API (x_search tool)" },
-        instagram: { configured: tavily, via: "Tavily web index (instagram.com), not the Instagram API" },
+        instagram: {
+          configured: tavily || config.platforms.instagramGraphConfigured,
+          via: config.platforms.instagramGraphConfigured
+            ? "Instagram Graph API hashtag search (trending feed) + Tavily web index (topic search)"
+            : "Tavily web index (instagram.com), not the Instagram API",
+        },
+        tiktok: {
+          configured: tavily || config.platforms.tiktokConfigured,
+          via: config.platforms.tiktokConfigured ? "TikTok Research API" : "Tavily web index (tiktok.com), not the TikTok API",
+        },
+        youtube: { configured: !!config.keys.youtube, via: "YouTube Data API v3" },
+        facebook: { configured: tavily, via: "Tavily web index (facebook.com); Meta offers no public discovery API" },
         web: { configured: tavily, via: "Tavily Search API" },
       },
       ai: { provider: config.llmProvider },

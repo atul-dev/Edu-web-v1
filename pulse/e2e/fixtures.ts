@@ -1,5 +1,7 @@
 import type { Page, Route } from "@playwright/test";
 import type { ProviderStatus, SearchResponse, SearchResult, SearchStreamEvent, SourceId } from "../lib/types/search";
+import { SOURCE_LABELS } from "../lib/types/search";
+import type { TrendingFeed, TrendingItem, TrendingPlatform } from "../lib/types/trending";
 
 const now = Date.now();
 const ago = (h: number) => new Date(now - h * 3_600_000).toISOString();
@@ -32,7 +34,7 @@ function result(source: SourceId, i: number, over: Partial<SearchResult> = {}): 
 }
 
 function status(source: SourceId, state: ProviderStatus["state"], count: number, message: string | null = null): ProviderStatus {
-  return { source, label: source === "x" ? "X" : source === "instagram" ? "Instagram" : "Web", state, message, resultCount: count, window: state === "success" ? "24h" : null, notes: [], durationMs: 1200 };
+  return { source, label: SOURCE_LABELS[source], state, message, resultCount: count, window: state === "success" ? "24h" : null, notes: [], durationMs: 1200 };
 }
 
 export function buildResponse(opts: { topic?: string; x?: number; instagram?: number; web?: number; instagramState?: ProviderStatus["state"]; message?: string } = {}): SearchResponse {
@@ -54,6 +56,9 @@ export function buildResponse(opts: { topic?: string; x?: number; instagram?: nu
     providers: [
       status("x", counts.x ? "success" : "empty", counts.x),
       status("instagram", igState, igState === "success" ? counts.instagram : 0, opts.message ?? null),
+      status("tiktok", "unconfigured", 0, "TikTok search is not configured."),
+      status("youtube", "unconfigured", 0, "YouTube search is not configured (YOUTUBE_API_KEY is missing)."),
+      status("facebook", "unconfigured", 0, "Facebook discovery is not configured."),
       status("web", counts.web ? "success" : "empty", counts.web),
     ],
     trending: total
@@ -86,6 +91,65 @@ export async function mockSearch(page: Page, response: SearchResponse | ((path: 
     if (opts.delayMs) await new Promise((r) => setTimeout(r, opts.delayMs));
     const body = ndjson(typeof response === "function" ? response(path) : response);
     await route.fulfill({ status: 200, contentType: "application/x-ndjson", body });
+  });
+  return seen;
+}
+
+// ---- Trending (test-only fixture data; never used by the app) ----
+
+function trendingItem(platform: TrendingPlatform, i: number, withNumbers: boolean): TrendingItem {
+  const views = withNumbers ? 5_000_000 - i * 400_000 : null;
+  const hours = 6 + i * 5;
+  return {
+    platform,
+    id: `${platform}_${i}`,
+    url: platform === "youtube" ? `https://www.youtube.com/watch?v=vid${i}abcdefg` : `https://www.tiktok.com/@creator${i}/video/74000000000000000${10 + i}`,
+    title: `${platform} trending video ${i} #DanceChallenge`,
+    text: null,
+    author: platform === "youtube" ? `Channel ${i}` : `@creator${i}`,
+    authorHandle: null,
+    publishedAt: ago(hours),
+    thumbnailUrl: null,
+    durationSeconds: withNumbers ? 200 + i : null,
+    metrics: withNumbers
+      ? { views, likes: 90_000 - i * 1_000 + (i === 2 ? 200_000 : 0), comments: 3_000 + i, shares: platform === "tiktok" ? 12_000 : null }
+      : { views: null, likes: null, comments: null, shares: null },
+    hashtags: ["#DanceChallenge", `#tag${i}`],
+    dataSource: withNumbers ? "platform_api" : "web_index",
+    rank: i + 1,
+    viewsPerHour: views === null ? null : Math.round(views / hours),
+  };
+}
+
+export function buildTrendingFeed(platform: TrendingPlatform, region: string, opts: { count?: number; state?: TrendingFeed["state"]; message?: string } = {}): TrendingFeed {
+  const withNumbers = platform === "youtube" || platform === "tiktok";
+  const state = opts.state ?? "success";
+  const items = state === "success" ? Array.from({ length: opts.count ?? 5 }, (_, i) => trendingItem(platform, i, withNumbers)) : [];
+  return {
+    platform,
+    region,
+    effectiveRegion: platform === "tiktok" && region === "IN" ? "US" : region,
+    state,
+    dataSource: state === "success" || state === "empty" ? (withNumbers ? "platform_api" : "web_index") : null,
+    sourceLabel: state === "success" || state === "empty" ? (withNumbers ? "Official API" : "Web index · numbers unavailable") : null,
+    message: opts.message ?? (state === "empty" ? "Nothing found." : null),
+    notes: platform === "tiktok" && region === "IN" ? ["TikTok has been blocked in India since June 2020."] : [],
+    items,
+    topHashtags: items.length ? [{ tag: "#dancechallenge", count: items.length }] : [],
+    externalLinks: [],
+    fetchedAt: new Date(now).toISOString(),
+  };
+}
+
+/** Mocks GET /api/trending; returns the query strings seen. */
+export async function mockTrending(page: Page, make: (platform: TrendingPlatform, region: string) => TrendingFeed | { status: number; error: string }): Promise<string[]> {
+  const seen: string[] = [];
+  await page.route(/\/api\/trending\?/, async (route: Route) => {
+    const url = new URL(route.request().url());
+    seen.push(url.search);
+    const out = make(url.searchParams.get("platform") as TrendingPlatform, url.searchParams.get("region") ?? "IN");
+    if ("error" in out && "status" in out) await route.fulfill({ status: out.status, json: { error: out.error } });
+    else await route.fulfill({ status: 200, json: out });
   });
   return seen;
 }

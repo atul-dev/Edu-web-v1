@@ -17,11 +17,12 @@ import { TrendingSummary } from "./TrendingSummary";
 import { LoadingSkeleton, SummarySkeleton } from "./LoadingSkeleton";
 import { EmptyState } from "./EmptyState";
 import { ProviderNotices } from "./ProviderNotices";
+import { TrendingNav } from "./TrendingNav";
 
 type AnyResult = NormalizedResult | SearchResult;
 
 function countBySource(results: AnyResult[]): Record<TabId, number> {
-  const counts: Record<TabId, number> = { all: results.length, x: 0, instagram: 0, web: 0 };
+  const counts: Record<TabId, number> = { all: results.length, x: 0, instagram: 0, tiktok: 0, youtube: 0, facebook: 0, web: 0 };
   for (const r of results) counts[r.source]++;
   return counts;
 }
@@ -162,7 +163,7 @@ function SourceEmpty({
     return (
       <div data-testid="no-providers" className="rounded-2xl border border-dashed border-line-strong px-6 py-10 text-center text-sm text-muted">
         <p className="font-medium text-ink">No search sources are configured on this server.</p>
-        <p className="mt-1">Add XAI_API_KEY and/or TAVILY_API_KEY to the server environment (see the README) to enable live search.</p>
+        <p className="mt-1">Add XAI_API_KEY, TAVILY_API_KEY and/or YOUTUBE_API_KEY to the server environment (see the README) to enable live search.</p>
       </div>
     );
   }
@@ -190,6 +191,9 @@ function Shell({ topic, children }: { topic: string; children: React.ReactNode }
             <SearchBar key={topic} initialValue={topic} size="compact" />
           </div>
           <ThemeToggle />
+        </div>
+        <div className="mx-auto max-w-3xl px-4 pb-2.5 sm:px-6">
+          <TrendingNav />
         </div>
       </header>
       <main id="main" className="mx-auto w-full max-w-3xl flex-1 space-y-5 px-4 py-6 sm:px-6 sm:py-8">

@@ -3,12 +3,15 @@
  * the client, so they must never contain secrets or server-only values.
  */
 
-export const SOURCE_IDS = ["x", "instagram", "web"] as const;
+export const SOURCE_IDS = ["x", "instagram", "tiktok", "youtube", "facebook", "web"] as const;
 export type SourceId = (typeof SOURCE_IDS)[number];
 
 export const SOURCE_LABELS: Record<SourceId, string> = {
   x: "X",
   instagram: "Instagram",
+  tiktok: "TikTok",
+  youtube: "YouTube",
+  facebook: "Facebook",
   web: "Web",
 };
 
@@ -24,10 +27,14 @@ export interface Engagement {
 }
 
 /**
- * How a result was discovered. Instagram results are always discovered through
- * a public web index, never through an Instagram API; the UI must say so.
+ * How a result was discovered:
+ * - x_search_api: xAI's X search tool;
+ * - platform_api: the platform's own official API (YouTube Data API, Instagram
+ *   Graph API hashtag search, TikTok Research API) - engagement is real data;
+ * - web_index: publicly indexed pages found through a web search index. These
+ *   never carry engagement numbers and the UI must say so.
  */
-export type DiscoveryMethod = "x_search_api" | "web_index";
+export type DiscoveryMethod = "x_search_api" | "platform_api" | "web_index";
 
 /** A result as produced by a provider, before any scoring. */
 export interface NormalizedResult {

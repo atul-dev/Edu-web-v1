@@ -34,6 +34,48 @@ export const config = {
     get openai() {
       return strEnv("OPENAI_API_KEY");
     },
+    /** YouTube Data API v3 key (Google Cloud). Gives real view/like/comment counts. */
+    get youtube() {
+      return strEnv("YOUTUBE_API_KEY");
+    },
+    /** TikTok Research API client credentials (approved researchers only). */
+    get tiktokClientKey() {
+      return strEnv("TIKTOK_CLIENT_KEY");
+    },
+    get tiktokClientSecret() {
+      return strEnv("TIKTOK_CLIENT_SECRET");
+    },
+    /** Instagram Graph API (hashtag search) access token for a Business/Creator account. */
+    get instagramAccessToken() {
+      return strEnv("INSTAGRAM_ACCESS_TOKEN");
+    },
+    get instagramBusinessAccountId() {
+      return strEnv("INSTAGRAM_BUSINESS_ACCOUNT_ID");
+    },
+  },
+  platforms: {
+    get metaGraphVersion() {
+      const v = strEnv("META_GRAPH_API_VERSION");
+      return v && /^v\d{1,3}\.\d$/.test(v) ? v : "v26.0";
+    },
+    /** Hashtags (without #) the Instagram trending feed watches. The Graph API allows 30 unique hashtags per 7 days. */
+    get instagramTrendingHashtags(): string[] {
+      const raw = strEnv("INSTAGRAM_TRENDING_HASHTAGS") ?? "trending,viral,reels";
+      return [
+        ...new Set(
+          raw
+            .split(",")
+            .map((t) => t.trim().replace(/^#/, "").toLowerCase())
+            .filter((t) => /^[\p{L}\p{N}_]{2,50}$/u.test(t)),
+        ),
+      ].slice(0, 5);
+    },
+    get tiktokConfigured(): boolean {
+      return !!(config.keys.tiktokClientKey && config.keys.tiktokClientSecret);
+    },
+    get instagramGraphConfigured(): boolean {
+      return !!(config.keys.instagramAccessToken && config.keys.instagramBusinessAccountId);
+    },
   },
   models: {
     get xai() {
@@ -74,7 +116,7 @@ export const config = {
       return intEnv("MAX_RESULTS_PER_SOURCE", 15, 3, 20);
     },
     get maxResultsForProcessing() {
-      return intEnv("MAX_RESULTS_FOR_PROCESSING", 45, 10, 60);
+      return intEnv("MAX_RESULTS_FOR_PROCESSING", 60, 10, 80);
     },
     get xMaxTurns() {
       return intEnv("XAI_MAX_TURNS", 3, 1, 6);
@@ -87,6 +129,12 @@ export const config = {
     },
     get rateLimitPerMinute() {
       return intEnv("RATE_LIMIT_PER_MINUTE", 8, 1, 1_000);
+    },
+    get trendingCacheTtlSeconds() {
+      return intEnv("TRENDING_CACHE_TTL_SECONDS", 1_800, 60, 86_400);
+    },
+    get trendingRateLimitPerMinute() {
+      return intEnv("TRENDING_RATE_LIMIT_PER_MINUTE", 30, 1, 1_000);
     },
     get maxUncachedSearchesPerHour() {
       return intEnv("MAX_UNCACHED_SEARCHES_PER_HOUR", 120, 1, 100_000);

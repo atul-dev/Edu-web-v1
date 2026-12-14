@@ -6,7 +6,7 @@ import { SOURCE_LABELS } from "@/lib/types/search";
 import { SourceIcon } from "./SourceIcon";
 
 export type TabId = "all" | SourceId;
-export const TABS: TabId[] = ["all", "x", "instagram", "web"];
+export const TABS: TabId[] = ["all", "x", "instagram", "tiktok", "youtube", "facebook", "web"];
 
 interface SourceTabsProps {
   active: TabId;
@@ -36,7 +36,7 @@ export function SourceTabs({ active, onChange, counts, providers, panelId }: Sou
   }
 
   return (
-    <div role="tablist" aria-label="Filter results by source" className="scrollbar-none -mx-4 flex gap-1 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+    <div role="tablist" aria-label="Filter results by source" className="scrollbar-none relative -mx-4 flex gap-1 overflow-x-auto px-4 sm:mx-0 sm:px-0">
       {TABS.map((tab, i) => {
         const selected = tab === active;
         const provider = tab === "all" ? undefined : providers[tab];

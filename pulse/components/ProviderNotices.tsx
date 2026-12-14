@@ -19,7 +19,7 @@ export function ProviderNotices({ providers, aiNote, onRetry }: ProviderNoticesP
         <div role="status" className="flex flex-col gap-3 rounded-xl bg-warn-bg px-4 py-3 text-sm text-warn-text sm:flex-row sm:items-center sm:justify-between">
           <div className="flex gap-2.5">
             <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />
-            <div className="space-y-1">
+            <div className="min-w-0 space-y-1 [overflow-wrap:anywhere]">
               {failed.map((p) => (
                 <p key={p.source}>
                   <span className="font-semibold">{p.label} unavailable:</span> {p.message ?? "The provider could not return results."}
@@ -40,7 +40,7 @@ export function ProviderNotices({ providers, aiNote, onRetry }: ProviderNoticesP
       {unconfigured.length > 0 && (
         <div className="flex gap-2.5 rounded-xl border border-line px-4 py-3 text-sm text-muted">
           <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
-          <div className="space-y-1">
+          <div className="min-w-0 space-y-1 [overflow-wrap:anywhere]">
             {unconfigured.map((p) => (
               <p key={p.source}>{p.message}</p>
             ))}
@@ -50,7 +50,7 @@ export function ProviderNotices({ providers, aiNote, onRetry }: ProviderNoticesP
       {aiNote && (
         <div className="flex gap-2.5 rounded-xl border border-line px-4 py-3 text-sm text-muted">
           <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
-          <p>{aiNote}</p>
+          <p className="min-w-0 [overflow-wrap:anywhere]">{aiNote}</p>
         </div>
       )}
     </div>

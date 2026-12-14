@@ -93,7 +93,12 @@ test.describe("searching", () => {
     await expect(page.getByTestId("result-card")).toHaveCount(2);
     await expect(page.getByTestId("results-panel")).toContainText(/Found via web index/);
 
+    // TikTok, YouTube and Facebook are unconfigured in this fixture.
     await page.keyboard.press("ArrowRight");
+    await expect(page.getByTestId("tab-tiktok")).toBeFocused();
+    await expect(page.getByTestId("source-unavailable")).toContainText("TikTok is unavailable for this search.");
+    await page.keyboard.press("End");
+    await expect(page.getByTestId("tab-web")).toBeFocused();
     await expect(page.getByTestId("result-card")).toHaveCount(4);
     await page.keyboard.press("Home");
     await expect(page.getByTestId("result-card")).toHaveCount(9);
@@ -126,7 +131,9 @@ test.describe("searching", () => {
     await expect(page.getByTestId("source-unavailable")).toContainText("Instagram is unavailable for this search.");
 
     await notices.getByRole("button", { name: "Retry" }).click();
-    await expect(page.getByTestId("provider-notices")).toHaveCount(0);
+    // The failure notice and its Retry button go away; unconfigured sources are still listed.
+    await expect(notices).not.toContainText("Instagram unavailable:");
+    await expect(notices.getByRole("button", { name: "Retry" })).toHaveCount(0);
     await expect(page.getByTestId("tab-instagram")).toContainText("(2)");
     expect(seen).toEqual(["/api/search", "/api/search/refresh"]);
   });

@@ -28,7 +28,18 @@ describe("POST /api/search handler", () => {
     getBudgetLimiter().reset();
     setCacheForTesting(new MemoryCache());
     setLlmProviderForTesting(null);
-    for (const k of ["XAI_API_KEY", "TAVILY_API_KEY", "ANTHROPIC_API_KEY", "OPENAI_API_KEY"]) vi.stubEnv(k, "");
+    for (const k of [
+      "XAI_API_KEY",
+      "TAVILY_API_KEY",
+      "ANTHROPIC_API_KEY",
+      "OPENAI_API_KEY",
+      "YOUTUBE_API_KEY",
+      "TIKTOK_CLIENT_KEY",
+      "TIKTOK_CLIENT_SECRET",
+      "INSTAGRAM_ACCESS_TOKEN",
+      "INSTAGRAM_BUSINESS_ACCOUNT_ID",
+    ])
+      vi.stubEnv(k, "");
   });
   afterEach(() => {
     setCacheForTesting(undefined);
@@ -59,7 +70,10 @@ describe("POST /api/search handler", () => {
       "fetch",
       vi.fn(async (_u: unknown, init?: RequestInit) => {
         const body = JSON.parse(init!.body as string);
-        if (body.include_domains) return jsonResponse({ results: [{ title: "Reel", url: "https://www.instagram.com/reel/AbCdE12345/", content: "IPL reel", score: 0.5 }], images: [] });
+        const domain = body.include_domains?.[0];
+        if (domain === "instagram.com") return jsonResponse({ results: [{ title: "Reel", url: "https://www.instagram.com/reel/AbCdE12345/", content: "IPL reel", score: 0.5 }], images: [] });
+        if (domain === "tiktok.com") return jsonResponse({ results: [{ title: "IPL final edit | TikTok", url: "https://www.tiktok.com/@cricfan/video/7400000000000000001", content: "IPL edit #ipl", score: 0.5 }] });
+        if (domain === "facebook.com") return jsonResponse({ results: [{ title: "IPL highlights", url: "https://www.facebook.com/reel/123456789012", content: "IPL highlights reel", score: 0.5 }] });
         return jsonResponse({
           results: Array.from({ length: 9 }, (_, i) => ({ title: `IPL story ${i} ${body.query}`, url: `https://n${i}.com/ipl-${i}-${body.query.length}`, content: "IPL news", score: 0.6, published_date: new Date().toUTCString() })),
           images: [],
@@ -75,8 +89,14 @@ describe("POST /api/search handler", () => {
     expect(final.response.providers.map((p) => [p.source, p.state])).toEqual([
       ["x", "unconfigured"],
       ["instagram", "success"],
+      ["tiktok", "success"],
+      ["youtube", "unconfigured"],
+      ["facebook", "success"],
       ["web", "success"],
     ]);
+    const tiktok = final.response.results.find((r) => r.source === "tiktok");
+    expect(tiktok?.discoveryMethod).toBe("web_index");
+    expect(tiktok?.engagement).toEqual({ likes: null, comments: null, shares: null, views: null });
     expect(final.response.results.length).toBeGreaterThan(5);
     expect(final.response.results.some((r) => r.source === "instagram")).toBe(true);
     // No secrets in the payload.

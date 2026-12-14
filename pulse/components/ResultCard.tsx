@@ -81,8 +81,8 @@ export function ResultCard({ result, now }: { result: CardResult; now: Date }) {
             {hasEngagement && (
               <>
                 <Stat icon={Heart} value={e.likes} label="likes" />
-                <Stat icon={MessageCircle} value={e.comments} label="replies" />
-                <Stat icon={Repeat2} value={e.shares} label="reposts" />
+                <Stat icon={MessageCircle} value={e.comments} label={result.source === "x" ? "replies" : "comments"} />
+                <Stat icon={Repeat2} value={e.shares} label={result.source === "x" ? "reposts" : "shares"} />
                 <Stat icon={Eye} value={e.views} label="views" />
               </>
             )}
@@ -91,7 +91,7 @@ export function ResultCard({ result, now }: { result: CardResult; now: Date }) {
                 Also covered by {result.alsoCoveredBy.length} other source{result.alsoCoveredBy.length > 1 ? "s" : ""}
               </span>
             )}
-            {result.source === "instagram" && <span>Found via web index</span>}
+            {result.discoveryMethod === "web_index" && result.source !== "web" && <span>Found via web index</span>}
           </div>
           <span
             aria-hidden

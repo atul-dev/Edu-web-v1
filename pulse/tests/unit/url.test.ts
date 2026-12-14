@@ -93,3 +93,32 @@ describe("parseInstagramUrl", () => {
     expect(parseInstagramUrl(url)).toBeNull();
   });
 });
+
+describe("platform URL parsers", () => {
+  it("parses TikTok video and tag URLs only", async () => {
+    const { parseTikTokUrl } = await import("@/lib/utils/url");
+    expect(parseTikTokUrl("https://www.tiktok.com/@some.user/video/7400000000000000001?is_from_webapp=1")).toEqual({
+      kind: "video",
+      key: "7400000000000000001",
+      username: "some.user",
+      canonical: "https://www.tiktok.com/@some.user/video/7400000000000000001",
+    });
+    expect(parseTikTokUrl("https://www.tiktok.com/tag/dance")?.kind).toBe("tag");
+    expect(parseTikTokUrl("https://www.tiktok.com/login")).toBeNull();
+    expect(parseTikTokUrl("https://www.tiktok.com/@some.user")).toBeNull();
+    expect(parseTikTokUrl("https://evil.com/@a/video/7400000000000000001")).toBeNull();
+  });
+
+  it("parses Facebook reel, watch, video and post URLs only", async () => {
+    const { parseFacebookUrl } = await import("@/lib/utils/url");
+    expect(parseFacebookUrl("https://m.facebook.com/reel/123456789012?x=1")?.canonical).toBe("https://www.facebook.com/reel/123456789012");
+    expect(parseFacebookUrl("https://www.facebook.com/watch/?v=987654321")?.kind).toBe("video");
+    expect(parseFacebookUrl("https://www.facebook.com/SomePage/videos/123456789/")?.page).toBe("SomePage");
+    expect(parseFacebookUrl("https://www.facebook.com/SomePage/posts/pfbid02abcdef")?.kind).toBe("post");
+    expect(parseFacebookUrl("https://www.facebook.com/share/r/1AbCdEf/")?.kind).toBe("reel");
+    expect(parseFacebookUrl("https://www.facebook.com/login.php")).toBeNull();
+    expect(parseFacebookUrl("https://www.facebook.com/groups/abc/posts/12345")).toBeNull();
+    expect(parseFacebookUrl("https://www.facebook.com/SomePage")).toBeNull();
+    expect(parseFacebookUrl("https://facebook.com.evil.com/reel/123456789012")).toBeNull();
+  });
+});

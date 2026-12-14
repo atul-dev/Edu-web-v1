@@ -46,6 +46,9 @@ export interface OrchestratorDeps {
 const PROVIDER_ACTIVITY: Record<SourceId, string> = {
   x: "Searching X...",
   instagram: "Discovering Instagram posts...",
+  tiktok: "Finding TikTok videos...",
+  youtube: "Searching YouTube...",
+  facebook: "Discovering Facebook videos...",
   web: "Searching the web...",
 };
 

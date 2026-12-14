@@ -19,8 +19,38 @@ function InstagramLogo({ className }: { className?: string }) {
   );
 }
 
+function YouTubeLogo({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+      <rect x="2.5" y="5" width="19" height="14" rx="4" />
+      <path d="M10 9.2v5.6l4.8-2.8L10 9.2Z" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function TikTokLogo({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5" />
+      <path d="M14 3c.4 2.6 2.2 4.4 5 4.6" />
+    </svg>
+  );
+}
+
+function FacebookLogo({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="9.5" />
+      <path d="M13.5 21.5V13h2.5M13.5 21.5V10a2 2 0 0 1 2-2h1.5M10.5 13h3" />
+    </svg>
+  );
+}
+
 export function SourceIcon({ source, className = "size-4" }: { source: SourceId; className?: string }) {
   if (source === "x") return <XLogo className={className} />;
   if (source === "instagram") return <InstagramLogo className={className} />;
+  if (source === "youtube") return <YouTubeLogo className={className} />;
+  if (source === "tiktok") return <TikTokLogo className={className} />;
+  if (source === "facebook") return <FacebookLogo className={className} />;
   return <Globe aria-hidden className={className} />;
 }

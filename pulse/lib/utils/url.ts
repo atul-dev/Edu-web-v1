@@ -177,3 +177,94 @@ export function parseInstagramUrl(raw: string): InstagramUrlInfo | null {
   }
   return null;
 }
+
+export interface TikTokUrlInfo {
+  kind: "video" | "tag";
+  key: string;
+  username: string | null;
+  canonical: string;
+}
+
+/**
+ * Accepts public TikTok video URLs (/@user/video/<id>) and hashtag pages
+ * (/tag/<name>). Everything else (login, profiles, discover pages) is null.
+ */
+export function parseTikTokUrl(raw: string): TikTokUrlInfo | null {
+  const url = parseSafeUrl(raw);
+  if (!url) return null;
+  const host = url.hostname.toLowerCase();
+  if (host !== "tiktok.com" && host !== "www.tiktok.com" && host !== "m.tiktok.com") return null;
+  const segments = url.pathname.split("/").filter(Boolean);
+  if (segments.length >= 3 && /^@[A-Za-z0-9._]{1,30}$/.test(segments[0]) && segments[1] === "video" && /^\d{5,25}$/.test(segments[2])) {
+    const username = segments[0].slice(1);
+    return { kind: "video", key: segments[2], username, canonical: tiktokVideoUrl(username, segments[2]) };
+  }
+  if (segments.length >= 2 && segments[0] === "tag" && segments[1]) {
+    const tag = safeDecode(segments[1]);
+    if (!tag || !/^[\p{L}\p{N}_]{1,100}$/u.test(tag)) return null;
+    return { kind: "tag", key: tag, username: null, canonical: `https://www.tiktok.com/tag/${encodeURIComponent(tag)}` };
+  }
+  return null;
+}
+
+/** Public TikTok video URL format. */
+export function tiktokVideoUrl(username: string, id: string): string {
+  return `https://www.tiktok.com/@${username}/video/${id}`;
+}
+
+export interface FacebookUrlInfo {
+  kind: "reel" | "video" | "post";
+  canonical: string;
+  page: string | null;
+}
+
+const FB_RESERVED = new Set(["login", "login.php", "help", "policies", "privacy", "settings", "marketplace", "gaming", "events", "groups", "hashtag", "people", "pages", "business"]);
+
+/**
+ * Accepts public Facebook reel, video and post URLs. Login pages, profiles
+ * and generic pages return null.
+ */
+export function parseFacebookUrl(raw: string): FacebookUrlInfo | null {
+  const url = parseSafeUrl(raw);
+  if (!url) return null;
+  const host = url.hostname.toLowerCase();
+  if (!/^(?:www\.|m\.|web\.)?facebook\.com$/.test(host) && host !== "fb.watch") return null;
+  if (host === "fb.watch") {
+    const id = url.pathname.split("/").filter(Boolean)[0];
+    return id && /^[\w-]{4,30}$/.test(id) ? { kind: "video", canonical: `https://fb.watch/${id}/`, page: null } : null;
+  }
+  const s = url.pathname.split("/").filter(Boolean);
+  if (s[0] === "reel" && /^\d{5,25}$/.test(s[1] ?? "")) {
+    return { kind: "reel", canonical: `https://www.facebook.com/reel/${s[1]}`, page: null };
+  }
+  if (s[0] === "watch") {
+    const v = url.searchParams.get("v");
+    return v && /^\d{5,25}$/.test(v) ? { kind: "video", canonical: `https://www.facebook.com/watch/?v=${v}`, page: null } : null;
+  }
+  if (s[0] === "share" && (s[1] === "r" || s[1] === "v" || s[1] === "p") && /^[\w-]{4,40}$/.test(s[2] ?? "")) {
+    const kind = s[1] === "r" ? "reel" : s[1] === "v" ? "video" : "post";
+    return { kind, canonical: `https://www.facebook.com/share/${s[1]}/${s[2]}/`, page: null };
+  }
+  if (s.length >= 3 && !FB_RESERVED.has(s[0].toLowerCase()) && /^[\w.-]{2,80}$/.test(s[0])) {
+    if ((s[1] === "videos" || s[1] === "reels") && /^[\w.-]{3,120}$/.test(s[s.length - 1])) {
+      return { kind: s[1] === "reels" ? "reel" : "video", canonical: `https://www.facebook.com/${s.slice(0, 3).join("/")}`, page: s[0] };
+    }
+    if (s[1] === "posts" && /^[\w-]{5,80}$/.test(s[2])) {
+      return { kind: "post", canonical: `https://www.facebook.com/${s[0]}/posts/${s[2]}`, page: s[0] };
+    }
+  }
+  return null;
+}
+
+/** Public YouTube watch URL. */
+export function youtubeVideoUrl(id: string): string {
+  return `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
+}
+
+function safeDecode(s: string): string | null {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return null;
+  }
+}

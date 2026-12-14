@@ -14,11 +14,21 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    // Tests mock /api/search in the browser, so no API keys are needed.
+    // Tests mock /api/search and /api/trending in the browser, so no API keys are needed.
     command: `npx next build && npx next start -p ${PORT}`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,
-    env: { XAI_API_KEY: "", TAVILY_API_KEY: "", ANTHROPIC_API_KEY: "", OPENAI_API_KEY: "" },
+    env: {
+      XAI_API_KEY: "",
+      TAVILY_API_KEY: "",
+      ANTHROPIC_API_KEY: "",
+      OPENAI_API_KEY: "",
+      YOUTUBE_API_KEY: "",
+      TIKTOK_CLIENT_KEY: "",
+      TIKTOK_CLIENT_SECRET: "",
+      INSTAGRAM_ACCESS_TOKEN: "",
+      INSTAGRAM_BUSINESS_ACCOUNT_ID: "",
+    },
   },
 });

@@ -34,7 +34,7 @@ const engagementSchema = z.object({
 /** Runtime validation for every result that leaves a provider. */
 export const normalizedResultSchema = z.object({
   id: z.string().min(1),
-  source: z.enum(["x", "instagram", "web"]),
+  source: z.enum(["x", "instagram", "tiktok", "youtube", "facebook", "web"]),
   title: z.string().nullable(),
   snippet: z.string(),
   url: z.url({ protocol: /^https?$/ }),
@@ -45,7 +45,7 @@ export const normalizedResultSchema = z.object({
   domain: z.string().nullable(),
   imageUrl: z.url({ protocol: /^https$/ }).nullable(),
   hashtags: z.array(z.string()),
-  discoveryMethod: z.enum(["x_search_api", "web_index"]),
+  discoveryMethod: z.enum(["x_search_api", "platform_api", "web_index"]),
   providerScore: z.number().min(0).max(1).nullable(),
 });
 
@@ -99,3 +99,16 @@ export const xPostSchema = z.object({
 export const xPostsOutputSchema = z.object({ posts: z.array(z.unknown()) });
 
 export { shortString };
+
+/** GET /api/trending query string. */
+export const trendingQuerySchema = z
+  .object({
+    platform: z.enum(["youtube", "tiktok", "instagram", "facebook"], { message: "Unknown platform." }),
+    region: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z]{2}$/, { message: "Region must be a two-letter country code." })
+      .default("IN"),
+  })
+  .strict();

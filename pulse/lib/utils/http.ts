@@ -42,22 +42,57 @@ function isAbortLike(err: unknown): boolean {
 
 export interface JsonRequest {
   url: string;
-  body: unknown;
+  /** GET when omitted. */
+  body?: unknown;
+  /** Send `body` as application/x-www-form-urlencoded instead of JSON. */
+  form?: boolean;
+  /**
+   * JSON keys whose integer values exceed Number.MAX_SAFE_INTEGER (e.g.
+   * TikTok's 64-bit video ids). They are turned into strings before parsing
+   * so no precision is lost.
+   */
+  bigIntKeys?: string[];
   headers: Record<string, string>;
   timeoutMs: number;
   signal?: AbortSignal;
   providerName: string;
 }
 
+/** Wraps long integer values of the given keys in quotes. */
+export function quoteBigInts(json: string, keys: string[]): string {
+  const names = keys.map((k) => k.replace(/[^\w]/g, "")).filter(Boolean).join("|");
+  if (!names) return json;
+  return json.replace(new RegExp(`("(?:${names})"\\s*:\\s*)(-?\\d{16,})(?=\\s*[,}\\]])`, "g"), '$1"$2"');
+}
+
 /** POSTs JSON and returns parsed JSON, mapping failures to ProviderError. */
-export async function postJson(req: JsonRequest): Promise<unknown> {
+export function postJson(req: JsonRequest & { body: unknown }): Promise<unknown> {
+  return requestJson(req);
+}
+
+/** GETs JSON (e.g. query-string APIs such as YouTube or the Graph API). */
+export function getJson(req: Omit<JsonRequest, "body" | "form">): Promise<unknown> {
+  return requestJson(req);
+}
+
+/**
+ * Performs the request. Request URLs may carry API keys in the query string
+ * (YouTube), so URLs are never included in errors or logs.
+ */
+async function requestJson(req: JsonRequest): Promise<unknown> {
   const signal = timeoutSignal(req.timeoutMs, req.signal);
   let res: Response;
+  const hasBody = req.body !== undefined;
+  const contentType = req.form ? "application/x-www-form-urlencoded" : "application/json";
   try {
     res = await fetch(req.url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...req.headers },
-      body: JSON.stringify(req.body),
+      method: hasBody ? "POST" : "GET",
+      headers: { ...(hasBody ? { "Content-Type": contentType } : {}), ...req.headers },
+      body: hasBody
+        ? req.form
+          ? new URLSearchParams(req.body as Record<string, string>).toString()
+          : JSON.stringify(req.body)
+        : undefined,
       signal,
       cache: "no-store",
     });
@@ -73,7 +108,17 @@ export async function postJson(req: JsonRequest): Promise<unknown> {
     // The body is inspected for classification only and never exposed.
     const bodyText = await res.text().catch(() => "");
     // xAI answers an invalid key with HTTP 400 "Incorrect API key provided".
-    const keyProblem = res.status === 400 && /api[ -]?key/i.test(bodyText.slice(0, 500));
+    const head = bodyText.slice(0, 800);
+    const keyProblem =
+      (res.status === 400 && /api[ -]?key|keyInvalid|OAuthException|access token/i.test(head)) ||
+      /"code"\s*:\s*190\b/.test(head);
+    // Meta Graph API throttling error codes (4, 17, 32, 341, 613).
+    if (/"code"\s*:\s*(?:4|17|32|341|613)\b/.test(head) && res.status < 500) {
+      throw new ProviderError("rate_limit", `${req.providerName} rate limit reached. Try again later.`, res.status);
+    }
+    if (res.status === 403 && /quotaExceeded|dailyLimitExceeded|rateLimitExceeded/.test(head)) {
+      throw new ProviderError("rate_limit", `${req.providerName} daily quota or rate limit reached. Try again later.`, res.status);
+    }
     if (res.status === 401 || res.status === 403 || keyProblem) {
       throw new ProviderError(
         "auth",
@@ -95,7 +140,8 @@ export async function postJson(req: JsonRequest): Promise<unknown> {
   }
 
   try {
-    return await res.json();
+    const text = await res.text();
+    return JSON.parse(req.bigIntKeys?.length ? quoteBigInts(text, req.bigIntKeys) : text);
   } catch (err) {
     if (isAbortLike(err)) {
       throw new ProviderError("timeout", `${req.providerName} did not respond in time.`);

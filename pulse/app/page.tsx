@@ -2,6 +2,7 @@ import { Logo } from "@/components/Logo";
 import { SearchBar } from "@/components/SearchBar";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { TrendingChips } from "@/components/TrendingChips";
+import { TrendingNav } from "@/components/TrendingNav";
 
 export default function HomePage() {
   return (
@@ -17,11 +18,12 @@ export default function HomePage() {
             <p className="text-base text-muted sm:text-lg">See what the internet is talking about.</p>
           </div>
           <SearchBar size="hero" autoFocus />
+          <TrendingNav className="max-w-full flex-col sm:flex-row" />
           <TrendingChips />
         </div>
       </main>
       <footer className="px-4 pb-6 text-center text-xs text-muted sm:px-6">
-        Searches X, publicly indexed Instagram posts and the web. Summaries are AI-generated — open the original sources to verify.
+        Searches X, YouTube, TikTok, Instagram, Facebook and the web. Numbers come only from official APIs; web-index results show none. Summaries are AI-generated — open the original sources to verify.
       </footer>
     </div>
   );
